@@ -1,3 +1,4 @@
+import { SettingTitle, SettingLabel, SettingActionIcon } from './SettingIcon'
 import { useEffect, useRef, useState } from 'react'
 import pkg from '../package.json'
 import {
@@ -89,40 +90,37 @@ export default function PwaInstall() {
 
   return <details className="settings-card setting-accordion">
     <summary>
-      <div>
-        <strong>PWA 與資料</strong>
-        <p>安裝、更新、離線狀態與本機備份。</p>
-      </div>
+      <SettingTitle icon="pwa" title="PWA 與資料" description="安裝、更新、離線狀態與本機備份。" size="large" />
       <span className="accordion-chevron">⌄</span>
     </summary>
 
     <div className="accordion-body pwa-install-panel">
       <div className="pwa-status-grid">
-        <div><span>版本</span><strong>v{pkg.version}</strong></div>
-        <div><span>連線</span><strong>{online ? '在線' : '離線模式'}</strong></div>
-        <div><span>安裝</span><strong>{pwa.installed ? '已安裝' : '尚未安裝'}</strong></div>
+        <div><SettingLabel icon="version">版本</SettingLabel><strong>v{pkg.version}</strong></div>
+        <div><SettingLabel icon="online">連線</SettingLabel><strong>{online ? '在線' : '離線模式'}</strong></div>
+        <div><SettingLabel icon="install">安裝</SettingLabel><strong>{pwa.installed ? '已安裝' : '尚未安裝'}</strong></div>
         <div>
-          <span>本機空間</span>
+          <SettingLabel icon="storage">本機空間</SettingLabel>
           <strong>{storage ? formatBytes(storage.usage) : '讀取中…'}</strong>
         </div>
       </div>
 
       {!pwa.installed && <button className="primary full" onClick={install}>
-        安裝 PWA
+        <SettingActionIcon name="install" />安裝 PWA
       </button>}
 
       <div className="pwa-action-grid">
         <button className="secondary" onClick={checkUpdate} disabled={checking}>
-          {checking ? '檢查中…' : '檢查更新'}
+          <SettingActionIcon name="update" />{checking ? '檢查中…' : '檢查更新'}
         </button>
         {pwa.needsRefresh
-          ? <button className="primary" onClick={applyPwaUpdate}>立即更新</button>
-          : <button className="secondary" onClick={() => window.location.reload()}>重新載入</button>}
+          ? <button className="primary" onClick={applyPwaUpdate}><SettingActionIcon name="update" />立即更新</button>
+          : <button className="secondary" onClick={() => window.location.reload()}><SettingActionIcon name="update" />重新載入</button>}
       </div>
 
       <div className="pwa-action-grid">
-        <button className="secondary" onClick={exportLocalBackup}>匯出備份</button>
-        <button className="secondary" onClick={() => backupInput.current?.click()}>匯入備份</button>
+        <button className="secondary" onClick={exportLocalBackup}><SettingActionIcon name="export" />匯出備份</button>
+        <button className="secondary" onClick={() => backupInput.current?.click()}><SettingActionIcon name="import" />匯入備份</button>
       </div>
 
       <input

@@ -1,3 +1,4 @@
+import { SettingTitle, SettingLabel, SettingActionIcon } from './SettingIcon'
 import { useEffect, useState } from 'react'
 
 export default function AssistantSettings({
@@ -27,21 +28,18 @@ export default function AssistantSettings({
 
   return <details className="settings-card setting-accordion">
     <summary>
-      <div>
-        <strong>小助理名稱與台詞</strong>
-        <p>名字、當前專案與台詞本。</p>
-      </div>
+      <SettingTitle icon="assistant" title="小助理名稱與台詞" description="名字、當前專案與台詞本。" size="large" />
       <span className="accordion-chevron">⌄</span>
     </summary>
 
     <div className="accordion-body assistant-config">
       <label className="assistant-field">
-        <span>人物名字</span>
+        <SettingLabel icon="name">人物名字</SettingLabel>
         <input value={name} onChange={e => setName(e.target.value)} />
       </label>
 
       <label className="assistant-field">
-        <span>當前專案</span>
+        <SettingLabel icon="project">當前專案</SettingLabel>
         <select
           value={activeValue}
           onChange={e => onAssistantChange({
@@ -56,10 +54,7 @@ export default function AssistantSettings({
       </label>
 
       <div className="setting-row assistant-toggle">
-        <div>
-          <strong>動態專案台詞</strong>
-          <p>自動讀取當前專案的目前步驟、本次要做與下一步。</p>
-        </div>
+        <SettingTitle icon="dialogue" title="動態專案台詞" description="自動讀取當前專案的目前步驟、本次要做與下一步。" />
         <button
           className={'switch ' + (assistant.dynamicDialogue ? 'on' : '')}
           onClick={() => onAssistantChange({
@@ -72,7 +67,7 @@ export default function AssistantSettings({
       </div>
 
       <label className="assistant-field">
-        <span>台詞本</span>
+        <SettingLabel icon="lines">台詞本</SettingLabel>
         <textarea
           value={lines}
           onChange={e => setLines(e.target.value)}
@@ -82,7 +77,7 @@ export default function AssistantSettings({
       </label>
 
       <button className="primary full" onClick={saveTextSettings}>
-        儲存名字與台詞
+        <SettingActionIcon name="save" />儲存名字與台詞
       </button>
     </div>
   </details>

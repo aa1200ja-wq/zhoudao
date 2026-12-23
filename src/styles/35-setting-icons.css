@@ -1,0 +1,64 @@
+/* Zhoudao's settings: color-coded icons, shared across categories and controls. */
+.setting-icon {
+  --icon-tone: #64748b;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  color: #fff;
+  background: var(--icon-tone);
+  vertical-align: middle;
+}
+.setting-icon svg { width: 16px; height: 16px; }
+.setting-icon-large { width: 38px; height: 38px; border-radius: 13px; }
+.setting-icon-large svg { width: 22px; height: 22px; }
+.setting-icon.tone-blue { --icon-tone: #2374ad; }
+.setting-icon.tone-violet { --icon-tone: #8056ad; }
+.setting-icon.tone-rose { --icon-tone: #ba5278; }
+.setting-icon.tone-teal { --icon-tone: #227f81; }
+.setting-icon.tone-indigo { --icon-tone: #596bbb; }
+.setting-icon.tone-amber { --icon-tone: #a66b23; }
+.setting-icon.tone-green { --icon-tone: #34845a; }
+.setting-icon.tone-slate { --icon-tone: #657489; }
+.setting-icon-title {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 11px;
+}
+.setting-icon-copy { min-width: 0; overflow-wrap: anywhere; }
+.setting-icon-copy strong { display: block; }
+.setting-icon-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.setting-accordion .accordion-chevron { flex: 0 0 auto; }
+.setting-accordion .setting-row { gap: 10px; }
+.setting-accordion .setting-row .switch { flex-shrink: 0; }
+.setting-icon-action {
+  width: 16px;
+  height: 16px;
+  background: transparent;
+  color: inherit;
+  margin-inline-end: 5px;
+  border-radius: 0;
+}
+.setting-icon-action svg { width: 15px; height: 15px; }
+.breathing-slider > .breathing-slider-heading { display: flex; justify-content: space-between; gap: 8px; }
+.breathing-slider .setting-icon-label { display: inline-flex; justify-content: flex-start; gap: 7px; }
+.breathing-slider .setting-icon { display: inline-grid; }
+.pwa-status-grid .setting-icon { color: #fff; }
+.shortcut-select { grid-template-columns: minmax(80px, auto) minmax(0, 1fr); }
+.nav-order-item strong { min-width: 0; }
+.background-swatch .setting-icon { color: #fff; background: var(--icon-tone); padding: 0; border-radius: 6px; width: 19px; height: 19px; }
+.background-swatch .setting-icon svg { width: 12px; height: 12px; }
+@media (max-width: 350px) {
+  .setting-icon-large { width: 34px; height: 34px; border-radius: 11px; }
+  .setting-icon-title { gap: 8px; }
+  .setting-accordion summary { gap: 8px; }
+}

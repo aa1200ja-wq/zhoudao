@@ -1,3 +1,4 @@
+import { SettingLabel } from './SettingIcon'
 import { useEffect, useState } from 'react'
 import { normalizeBottomNav, resolveBottomNav } from './navigation'
 
@@ -51,7 +52,7 @@ export default function BottomNavOrder({ items, onChange }) {
         onPointerCancel={() => setDragIndex(null)}
       >
         <span className="drag-handle">≡</span>
-        <strong>{nav.label}</strong>
+        <strong><SettingLabel icon={nav.id}>{nav.label}</SettingLabel></strong>
         <small>位置 {index + 1}</small>
       </button>
     })}

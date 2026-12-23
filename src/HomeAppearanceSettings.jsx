@@ -1,3 +1,4 @@
+import { SettingTitle, SettingLabel } from './SettingIcon'
 import { useEffect, useState } from 'react'
 import HomeStage from './HomeStage'
 import HomeBackgroundSettings from './HomeBackgroundSettings'
@@ -16,12 +17,12 @@ export default function HomeAppearanceSettings({
 
   return <details className="settings-card setting-accordion" open>
     <summary>
-      <div><strong>首頁外觀</strong><p>背景、人物、呼吸動畫與合成預覽。</p></div>
+      <SettingTitle icon="appearance" title="首頁外觀" description="背景、人物、呼吸動畫與合成預覽。" size="large" />
       <span className="accordion-chevron">⌄</span>
     </summary>
     <div className="accordion-body appearance-settings">
       <section className="appearance-group">
-        <h3>首頁合成預覽</h3>
+        <h3><SettingLabel icon="preview">首頁合成預覽</SettingLabel></h3>
         <div className="appearance-preview" inert>
           <HomeStage preview assistant={{ ...assistant, ...draft }} preferences={preferences}
             projects={projects} syncStatus="" />
@@ -33,7 +34,7 @@ export default function HomeAppearanceSettings({
       <HomeCharacterSettings assistant={assistant} onAssistantUpload={onAssistantUpload}
         onAssistantChange={onAssistantChange} />
       <section className="appearance-group">
-        <h3>人物動畫</h3>
+        <h3><SettingLabel icon="animation">人物動畫</SettingLabel></h3>
         <BreathingSettings draft={draft} onDraftChange={setDraft} onChange={onAssistantChange}
           characterVisible={assistant.characterVisible !== false} />
       </section>

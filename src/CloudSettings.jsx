@@ -1,3 +1,4 @@
+import { SettingTitle, SettingLabel, SettingActionIcon } from './SettingIcon'
 import { useState } from 'react'
 import { cloud } from './cloud/client'
 
@@ -31,44 +32,44 @@ export default function CloudSettings({ sync }) {
 
   return <details className="settings-card setting-accordion">
     <summary>
-      <div><strong>私人雲端同步</strong><p>{sync.homeStatus}</p></div>
+      <SettingTitle icon="cloud" title="私人雲端同步" description={sync.homeStatus} size="large" />
       <span className="accordion-chevron">⌄</span>
     </summary>
     <div className="accordion-body cloud-settings">
       {!sync.session ? <>
         <p>請用你的 Supabase 帳戶電子郵件建立小周的登入帳號。手機離線紀錄不需登入。</p>
-        <label className="assistant-field"><span>電子郵件</span>
+        <label className="assistant-field"><SettingLabel icon="mail">電子郵件</SettingLabel>
           <input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} />
         </label>
-        <label className="assistant-field"><span>密碼</span>
+        <label className="assistant-field"><SettingLabel icon="password">密碼</SettingLabel>
           <input type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} />
         </label>
         <div className="pwa-action-grid">
-          <button className="primary" disabled={busy || !sync.online} onClick={() => authenticate(false)}>登入</button>
-          <button className="secondary" disabled={busy || !sync.online} onClick={() => authenticate(true)}>首次建立帳號</button>
+          <button className="primary" disabled={busy || !sync.online} onClick={() => authenticate(false)}><SettingActionIcon name="login" />登入</button>
+          <button className="secondary" disabled={busy || !sync.online} onClick={() => authenticate(true)}><SettingActionIcon name="create" />首次建立帳號</button>
         </div>
       </> : <>
         <p>{sync.session.user.email}</p>
         {sync.owner && sync.owner !== sync.session.user.id
           ? <p role="alert">這台裝置已綁定其他帳號；為保護本機資料，請以原帳號登入。</p>
           : !sync.enabled
-            ? <><button className="primary full" disabled={!sync.online} onClick={sync.enable}>啟用同步</button><p role="status">{sync.status}</p></>
+            ? <><button className="primary full" disabled={!sync.online} onClick={sync.enable}><SettingActionIcon name="cloud" />啟用同步</button><p role="status">{sync.status}</p></>
             : <>
               <p role="status">{sync.online ? sync.status : '離線：恢復連線後會自動同步。'}</p>
               {sync.lastSync && <small>最近檢查：{new Date(sync.lastSync).toLocaleString('zh-TW')}</small>}
-              <button className="primary full" disabled={sync.busy || !sync.online} onClick={() => sync.run()}>立即同步</button>
+              <button className="primary full" disabled={sync.busy || !sync.online} onClick={() => sync.run()}><SettingActionIcon name="update" />立即同步</button>
               {sync.conflicts.map(item => <div className="cloud-conflict" key={item.key}>
                 <strong>{LABELS[item.collection]}：{item.title}</strong>
                 <p>兩份資料不同，已暫停這筆的同步。可先匯出本機備份。</p>
                 <div className="pwa-action-grid">
                   <button className="secondary" disabled={sync.busy || !sync.online}
-                    onClick={() => window.confirm('保留本機這筆並取代雲端版本？') && sync.run({ ...item, choice: 'local' })}>保留本機</button>
+                    onClick={() => window.confirm('保留本機這筆並取代雲端版本？') && sync.run({ ...item, choice: 'local' })}><SettingActionIcon name="storage" />保留本機</button>
                   <button className="secondary" disabled={sync.busy || !sync.online}
-                    onClick={() => window.confirm('保留雲端這筆並取代本機版本？') && sync.run({ ...item, choice: 'cloud' })}>保留雲端</button>
+                    onClick={() => window.confirm('保留雲端這筆並取代本機版本？') && sync.run({ ...item, choice: 'cloud' })}><SettingActionIcon name="cloud" />保留雲端</button>
                 </div>
               </div>)}
             </>}
-        <button className="ghost full" disabled={sync.busy} onClick={sync.signOut}>登出（保留本機資料）</button>
+        <button className="ghost full" disabled={sync.busy} onClick={sync.signOut}><SettingActionIcon name="logout" />登出（保留本機資料）</button>
       </>}
       {message && <p role="status">{message}</p>}
     </div>

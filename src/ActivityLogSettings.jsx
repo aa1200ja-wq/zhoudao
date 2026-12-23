@@ -1,3 +1,4 @@
+import { SettingTitle } from './SettingIcon'
 import { useState } from 'react'
 import { Clock3, Trash2 } from 'lucide-react'
 import { clearActivity, recentActivity } from './activityService'
@@ -22,10 +23,7 @@ export default function ActivityLogSettings() {
   return <>
     <details className="settings-card setting-accordion">
       <summary>
-        <div>
-          <strong>系統紀錄</strong>
-          <p>供同步與小周查閱，平常可以忽略。</p>
-        </div>
+        <SettingTitle icon="logs" title="系統紀錄" description="供同步與小周查閱，平常可以忽略。" size="large" />
         <span className="accordion-chevron">⌄</span>
       </summary>
       <div className="accordion-body activity-setting-body">

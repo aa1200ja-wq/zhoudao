@@ -77,3 +77,30 @@ test('appearance panel includes all controls and composite preview', () => {
   assert.match(html, /role="switch" aria-checked="true" aria-label="顯示人物"/)
   assert.ok(html.includes('appearance-preview'))
 })
+
+test('settings categories and appearance controls carry recognizable icons', async () => {
+  const iconPattern = name => new RegExp('data-setting-icon="' + name + '" aria-hidden="true"')
+  const home = renderToStaticMarkup(React.createElement(HomeAppearanceSettings, {
+    assistant: normalizeAssistant({ image }), preferences, projects: [],
+  }))
+  for (const name of ['appearance', 'preview', 'background', 'character', 'visible', 'animation', 'breathing', 'amplitude', 'duration', 'cream', 'paper', 'night', 'clean', 'save']) {
+    assert.match(home, iconPattern(name))
+  }
+  const AssistantSettings = (await server.ssrLoadModule('/src/AssistantSettings.jsx')).default
+  const assistant = renderToStaticMarkup(React.createElement(AssistantSettings, {
+    assistant: normalizeAssistant({ image }), projects: [],
+  }))
+  for (const name of ['assistant', 'name', 'project', 'dialogue', 'lines', 'save']) {
+    assert.match(assistant, iconPattern(name))
+  }
+  const { readFile } = await import('node:fs/promises')
+  for (const [file, icons] of [
+    ['Settings.jsx', ['display', 'dark', 'phone', 'navigation', 'shortcuts']],
+    ['CloudSettings.jsx', ['cloud', 'mail', 'password']],
+    ['PwaInstall.jsx', ['pwa', 'version', 'online', 'storage']],
+    ['ActivityLogSettings.jsx', ['logs']],
+  ]) {
+    const source = await readFile(new URL('../src/' + file, import.meta.url), 'utf8')
+    for (const icon of icons) assert.ok(source.includes('icon="' + icon + '"'), file + ':' + icon)
+  }
+})
