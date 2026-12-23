@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { db, markDirty, pendingCount, seedDb } from './db'
+import { db, seedDb } from './db'
 import HomeStage from './HomeStage'
 import Settings from './Settings'
 import PromptLibrary from './PromptLibrary'
@@ -14,6 +14,7 @@ import { DEFAULT_ASSISTANT, normalizeAssistant } from './assistantConfig'
 import { DEFAULT_PREFS, EMPTY_PROJECT } from './appDefaults'
 import { toDataUrl } from './fileUtils'
 import { recordProjectActivity } from './activityService'
+import useCloudSync from './cloud/useCloudSync'
 
 export default function App() {
   const [page, setPage] = useState('首頁')
@@ -23,8 +24,8 @@ export default function App() {
   const [portfolio, setPortfolio] = useState([])
   const [assistant, setAssistant] = useState(DEFAULT_ASSISTANT)
   const [preferences, setPreferences] = useState(DEFAULT_PREFS)
-  const [pending, setPending] = useState(0)
   const [modal, setModal] = useState(null)
+  const sync = useCloudSync(reload)
 
   async function reload() {
     setProjects(await db.projects.orderBy('updatedAt').reverse().toArray())
@@ -39,7 +40,6 @@ export default function App() {
       shortcuts: saved?.shortcuts?.length === 4 ? saved.shortcuts : DEFAULT_PREFS.shortcuts,
       bottomNav: normalizeBottomNav(saved?.bottomNav),
     })
-    setPending(await pendingCount())
   }
 
   useEffect(() => { seedDb().then(reload) }, [])
@@ -55,7 +55,6 @@ export default function App() {
     const next = { ...project, id, updatedAt: Date.now() }
     await db.projects.put(next)
     await recordProjectActivity(previous, next, previous ? 'update' : 'create')
-    await markDirty()
     setModal(null)
     reload()
   }
@@ -71,7 +70,6 @@ export default function App() {
     }
     await db.projects.put(next)
     await recordProjectActivity(project, next, archived ? 'archive' : 'restore')
-    await markDirty()
     setModal(null)
     reload()
   }
@@ -79,6 +77,7 @@ export default function App() {
   async function addInbox(text) {
     if (!text.trim()) return
     await db.inbox.add({
+      id: crypto.randomUUID(),
       text: text.trim(),
       bucket: 'today',
       recurring: 'daily',
@@ -118,7 +117,6 @@ export default function App() {
     }
     await db.projects.put(project)
     await recordProjectActivity(null, project, 'create')
-    await markDirty()
     await db.inbox.put({
       ...item,
       completed: true,
@@ -131,27 +129,24 @@ export default function App() {
   async function saveLibrary(item) {
     const id = item.id || 'library-' + crypto.randomUUID()
     await db.library.put({ ...item, id, updatedAt: Date.now() })
-    await markDirty()
     reload()
   }
 
   async function savePortfolio(item) {
     const id = item.id || 'portfolio-' + crypto.randomUUID()
     await db.portfolio.put({ ...item, id, updatedAt: Date.now() })
-    await markDirty()
     reload()
   }
 
   async function deletePortfolio(id) {
     await db.portfolio.delete(id)
-    await markDirty()
     reload()
   }
 
   async function updateAssistant(patch) {
-    const next = normalizeAssistant({ ...assistant, ...patch, key: 'assistant' })
+    const current = await db.settings.get('assistant')
+    const next = normalizeAssistant({ ...current, ...patch, key: 'assistant' })
     await db.settings.put(next)
-    await markDirty()
     reload()
   }
 
@@ -161,9 +156,9 @@ export default function App() {
   }
 
   async function updatePreferences(patch) {
-    const next = { ...preferences, ...patch, key: 'preferences' }
+    const current = await db.settings.get('preferences')
+    const next = { ...DEFAULT_PREFS, ...current, ...patch, key: 'preferences' }
     await db.settings.put(next)
-    await markDirty()
     reload()
   }
 
@@ -177,8 +172,7 @@ export default function App() {
       assistant={assistant}
       preferences={preferences}
       projects={projects}
-      inbox={inbox}
-      pending={pending}
+      syncStatus={sync.homeStatus}
       onOpenPage={openPage}
     /> : <>
       <header className="page-header">
@@ -224,6 +218,7 @@ export default function App() {
         />}
         {page === '設定' && <Settings
           assistant={assistant}
+          sync={sync}
           projects={projects}
           preferences={preferences}
           onAssistantUpload={uploadAssistant}

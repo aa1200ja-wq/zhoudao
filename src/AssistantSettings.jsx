@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import BreathingSettings from './BreathingSettings'
+import { DEMO_HOME_IMAGE } from './demoData'
 
 export default function AssistantSettings({
   assistant,
@@ -49,7 +51,7 @@ export default function AssistantSettings({
           </button>
           <button
             className="ghost small"
-            onClick={() => onAssistantChange({ image: '', name: '小周' })}
+            onClick={() => onAssistantChange({ image: DEMO_HOME_IMAGE, name: '小周' })}
           >
             恢復預設人物
           </button>
@@ -59,9 +61,11 @@ export default function AssistantSettings({
           hidden
           type="file"
           accept="image/*"
-          onChange={e => onAssistantUpload(e.target.files?.[0])}
+          onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; onAssistantUpload(file) }}
         />
       </div>
+
+      <BreathingSettings assistant={assistant} onChange={onAssistantChange} />
 
       <label className="assistant-field">
         <span>人物名字</span>

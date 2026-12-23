@@ -67,10 +67,6 @@
   transform: translateX(-50%);
   transform-origin: 50% 90%;
   filter: drop-shadow(0 22px 28px rgba(0,0,0,.18));
-  animation: breathe 4.6s ease-in-out infinite;
-}
-@keyframes breathe {
-  50% { transform: translateX(-50%) translateY(-4px) scale(1.008); }
 }
 .hero-placeholder {
   position: absolute;

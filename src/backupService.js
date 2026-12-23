@@ -11,7 +11,8 @@ export async function exportLocalBackup() {
   }
 
   for (const name of TABLES) {
-    data.tables[name] = await db.table(name).toArray()
+    data.tables[name] = (await db.table(name).toArray())
+      .filter(row => name !== 'settings' || row.key !== 'cloudOwner')
   }
 
   const blob = new Blob([JSON.stringify(data, null, 2)], {
@@ -43,10 +44,15 @@ export async function importLocalBackup(file) {
     async () => {
       for (const name of TABLES) {
         const table = db.table(name)
+        const owner = name === 'settings' ? await table.get('cloudOwner') : null
         await table.clear()
+        if (owner) await table.put(owner)
         const rows = data.tables[name]
         if (Array.isArray(rows) && rows.length) {
-          await table.bulkPut(rows)
+          await table.bulkPut(rows
+            .filter(row => name !== 'settings' || row.key !== 'cloudOwner')
+            .map(row => ['inbox', 'activity'].includes(name) && typeof row.id === 'number'
+              ? { ...row, id: crypto.randomUUID() } : row))
         }
       }
     },

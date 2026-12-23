@@ -30,9 +30,28 @@ db.version(3).stores({
   activity: '++id, projectId, createdAt',
 })
 
+db.version(4).stores({
+  projects: 'id, status, updatedAt',
+  library: 'id, type, updatedAt',
+  inbox: '++id, updatedAt, synced',
+  settings: 'key',
+  portfolio: 'id, updatedAt',
+  activity: '++id, projectId, createdAt',
+  syncMeta: 'key',
+}).upgrade(async tx => {
+  for (const name of ['inbox', 'activity']) {
+    const table = tx.table(name)
+    const rows = await table.toArray()
+    for (const row of rows) {
+      if (typeof row.id === 'number') {
+        await table.delete(row.id)
+        await table.put({ ...row, id: crypto.randomUUID() })
+      }
+    }
+  }
+})
+
 export async function seedDb() {
-  if ((await db.projects.count()) === 0) await db.projects.bulkAdd(starterProjects)
-  if ((await db.library.count()) === 0) await db.library.bulkAdd(starterPrompts)
   if (!(await db.settings.get('assistant'))) {
     await db.settings.put(DEFAULT_ASSISTANT)
   }
@@ -49,6 +68,8 @@ export async function seedDb() {
 
   const demoSeed = await db.settings.get('demoSeed')
   if (!demoSeed?.v1) {
+    if ((await db.projects.count()) === 0) await db.projects.bulkAdd(starterProjects)
+    if ((await db.library.count()) === 0) await db.library.bulkAdd(starterPrompts)
     for (const item of demoGallery) {
       if (!(await db.library.get(item.id))) await db.library.put(item)
     }

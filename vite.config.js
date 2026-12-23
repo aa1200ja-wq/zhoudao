@@ -8,6 +8,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'prompt',
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,webp,webmanifest}'] },
       manifest: {
         name: '周到｜小助手',
         short_name: '周到',

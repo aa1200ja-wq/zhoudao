@@ -1,0 +1,49 @@
+.stage.home-bg-custom {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.hero-image {
+  transform-origin: 50% 100%;
+  animation: assistant-breath var(--breath-duration, 5s) ease-in-out infinite;
+  animation-play-state: var(--breath-play, running);
+}
+
+@keyframes assistant-breath {
+  0%, 100% { transform: translateX(-50%) scale(1); }
+  50% { transform: translateX(-50%) scale(var(--breath-x, 1.046875), var(--breath-y, 1.075)); }
+}
+
+.breathing-settings { display: grid; gap: 12px; }
+.breathing-preview {
+  height: 180px;
+  overflow: hidden;
+  display: grid;
+  place-items: end center;
+  background: rgba(120,120,120,.12);
+  border-radius: 14px;
+}
+.breathing-preview img {
+  max-width: 92%;
+  height: 92%;
+  object-fit: contain;
+  transform-origin: center bottom;
+  animation: preview-breath var(--breath-duration, 5s) ease-in-out infinite;
+  animation-play-state: var(--breath-play, running);
+}
+@keyframes preview-breath {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(var(--breath-x), var(--breath-y)); }
+}
+.breathing-slider { display: grid; gap: 6px; }
+.breathing-slider span { display: flex; justify-content: space-between; align-items: center; }
+.breathing-slider input { width: 100%; accent-color: currentColor; }
+.background-preview { display: block; width: 100%; max-height: 220px; object-fit: cover; border-radius: 12px; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-image, .breathing-preview img { animation: none; }
+}
+
+.cloud-settings { display: grid; gap: 12px; }
+.cloud-settings p { overflow-wrap: anywhere; }
+.cloud-conflict { border: 1px solid currentColor; border-radius: 12px; padding: 12px; display: grid; gap: 8px; overflow-wrap: anywhere; }

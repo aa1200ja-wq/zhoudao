@@ -23,6 +23,7 @@ export async function recordProjectActivity(previous, next, action = 'update') {
   const summary = buildSummary(action, fields)
 
   await db.activity.add({
+    id: crypto.randomUUID(),
     projectId: next.id,
     projectName: next.name || '未命名專案',
     actor: '手機',

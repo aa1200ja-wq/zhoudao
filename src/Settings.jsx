@@ -1,20 +1,14 @@
-import { useRef } from 'react'
 import AssistantSettings from './AssistantSettings'
 import BottomNavOrder from './BottomNavOrder'
 import PwaInstall from './PwaInstall'
 import ActivityLogSettings from './ActivityLogSettings'
-import LocalAiSettings from './LocalAiSettings'
+import HomeBackgroundSettings from './HomeBackgroundSettings'
+import CloudSettings from './CloudSettings'
 import { DEFAULT_BOTTOM_NAV, DEFAULT_SHORTCUTS, SHORTCUT_OPTIONS, resolveShortcut } from './navigation'
-
-const BACKGROUNDS = [
-  { id: 'cream', label: '奶油白' },
-  { id: 'paper', label: '紙感' },
-  { id: 'night', label: '夜色' },
-  { id: 'clean', label: '極簡' },
-]
 
 export default function Settings({
   assistant,
+  sync,
   projects,
   preferences,
   onAssistantUpload,
@@ -22,7 +16,6 @@ export default function Settings({
   onPreferenceChange,
   onBackgroundUpload,
 }) {
-  const backgroundInput = useRef(null)
   const shortcuts = preferences.shortcuts?.length === 4
     ? preferences.shortcuts
     : DEFAULT_SHORTCUTS
@@ -78,26 +71,14 @@ export default function Settings({
     />
 
     <PwaInstall />
+    <CloudSettings sync={sync} />
 
     <p className="settings-section-label">外觀與導覽</p>
-    <details className="settings-card setting-accordion">
-      <summary>
-        <div><strong>首頁背景</strong><p>預設背景與自訂圖片。</p></div>
-        <span className="accordion-chevron">⌄</span>
-      </summary>
-      <div className="accordion-body">
-        <div className="background-options">
-          {BACKGROUNDS.map(bg => <button
-            key={bg.id}
-            className={'background-swatch bg-' + bg.id + (preferences.homeBackground === bg.id ? ' selected' : '')}
-            onClick={() => onPreferenceChange({ homeBackground: bg.id, backgroundImage: '' })}
-          ><span>{bg.label}</span></button>)}
-        </div>
-        <button className="secondary full" onClick={() => backgroundInput.current?.click()}>上傳自訂背景</button>
-        <input ref={backgroundInput} hidden type="file" accept="image/*" onChange={e => onBackgroundUpload(e.target.files?.[0])} />
-      </div>
-    </details>
-
+    <HomeBackgroundSettings
+      preferences={preferences}
+      onPreferenceChange={onPreferenceChange}
+      onBackgroundUpload={onBackgroundUpload}
+    />
 
     <details className="settings-card setting-accordion">
       <summary>
@@ -135,10 +116,6 @@ export default function Settings({
     </details>
 
     <p className="settings-section-label">系統</p>
-    <LocalAiSettings
-      preferences={preferences}
-      onPreferenceChange={onPreferenceChange}
-    />
     <ActivityLogSettings />
   </div>
 }
