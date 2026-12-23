@@ -104,3 +104,27 @@ test('settings categories and appearance controls carry recognizable icons', asy
     for (const icon of icons) assert.ok(source.includes('icon="' + icon + '"'), file + ':' + icon)
   }
 })
+
+test('home shortcut rails share the settings icons and keep all navigation choices', async () => {
+  const { default: Rail, HomeRailHandle } = await server.ssrLoadModule('/src/HomeShortcutRail.jsx')
+  const { SHORTCUT_OPTIONS, RIGHT_ACTIONS } = await server.ssrLoadModule('/src/navigation.js')
+  for (const [items, side] of [[SHORTCUT_OPTIONS, 'left'], [RIGHT_ACTIONS, 'right']]) {
+    const html = renderToStaticMarkup(React.createElement(Rail, { items, side, onOpenPage() {} }))
+    assert.equal((html.match(/setting-icon-rail/g) || []).length, items.length)
+    for (const item of items) {
+      assert.ok(html.includes('data-setting-icon="' + item.id + '"'))
+      assert.ok(html.includes(item.label))
+    }
+    assert.ok(!html.includes('class="rail-icon"'))
+  }
+  for (const side of ['left', 'right']) {
+    for (const open of [true, false]) {
+      const html = renderToStaticMarkup(React.createElement(HomeRailHandle, { side, open }))
+      assert.ok(html.includes('aria-expanded="' + open + '"'))
+      assert.ok(html.includes(open ? '收合' : '展開'))
+      assert.ok(html.includes('lucide-chevron-' + ((side === 'left') === open ? 'left' : 'right')))
+    }
+  }
+  const preview = renderStage(normalizeAssistant({ image }), true)
+  assert.ok(!preview.includes('edge-handle'))
+})

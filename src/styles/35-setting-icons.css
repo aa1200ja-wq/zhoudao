@@ -62,3 +62,40 @@
   .setting-icon-title { gap: 8px; }
   .setting-accordion summary { gap: 8px; }
 }
+
+
+/* Home shortcuts reuse the settings palette, with a larger touch-friendly icon. */
+.icon-rail .setting-icon-rail {
+  width: 62px;
+  height: 62px;
+  border-radius: 19px;
+  border: 1px solid rgba(255,255,255,.2);
+  box-shadow: 0 5px 15px rgba(0,0,0,.22);
+}
+.icon-rail .setting-icon-rail svg { width: 32px; height: 32px; }
+.icon-rail .rail-item { align-content: center; gap: 6px; }
+.app-shell .icon-rail .rail-item small {
+  font-size: 12px;
+  line-height: 1.35;
+  color: #fff;
+  background: rgba(16,20,28,.72);
+  padding: 3px 8px;
+  border-radius: 8px;
+  white-space: nowrap;
+  text-shadow: none;
+}
+.stage .edge-handle {
+  width: 32px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: rgba(38,48,64,.84);
+  border-color: rgba(255,255,255,.24);
+  color: #fff;
+}
+.stage .edge-handle svg { width: 20px; height: 20px; }
+.stage .edge-handle[aria-expanded="true"] { background: #657489; }
+@media (max-width: 380px) {
+  .icon-rail .setting-icon-rail { width: 56px; height: 56px; border-radius: 17px; }
+  .icon-rail .setting-icon-rail svg { width: 29px; height: 29px; }
+}

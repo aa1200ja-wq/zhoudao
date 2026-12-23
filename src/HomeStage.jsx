@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { DEFAULT_SHORTCUTS, RIGHT_ACTIONS, resolveShortcut } from './navigation'
 import { breathingStyle } from './breathing'
+import HomeShortcutRail, { HomeRailHandle } from './HomeShortcutRail'
 
 export default function HomeStage({
   assistant,
@@ -52,37 +53,14 @@ export default function HomeStage({
       <span>◇</span><b>周到</b><small>{syncStatus}</small>
     </header>
 
-    {!preview && <button
-      className="edge-handle edge-left"
-      aria-expanded={leftOpen}
-      onClick={() => { setLeftOpen(!leftOpen); setRightOpen(false) }}
-      aria-label="展開左側快捷功能"
-    >‹</button>}
-
-    {leftOpen && <aside className="icon-rail icon-rail-left">
-      {shortcuts.map((item, index) => <RailAction
-        key={item.id + index}
-        item={item}
-        side="left"
-        onClick={() => onOpenPage(item.page)}
-      />)}
-    </aside>}
-
-    {!preview && <button
-      className="edge-handle edge-right"
-      aria-expanded={rightOpen}
-      onClick={() => { setRightOpen(!rightOpen); setLeftOpen(false) }}
-      aria-label="展開右側功能"
-    >›</button>}
-
-    {rightOpen && <aside className="icon-rail icon-rail-right">
-      {RIGHT_ACTIONS.map(item => <RailAction
-        key={item.id}
-        item={item}
-        side="right"
-        onClick={() => onOpenPage(item.page)}
-      />)}
-    </aside>}
+    {!preview && <>
+      <HomeRailHandle side="left" open={leftOpen}
+        onClick={() => { setLeftOpen(!leftOpen); setRightOpen(false) }} />
+      {leftOpen && <HomeShortcutRail items={shortcuts} side="left" onOpenPage={onOpenPage} />}
+      <HomeRailHandle side="right" open={rightOpen}
+        onClick={() => { setRightOpen(!rightOpen); setLeftOpen(false) }} />
+      {rightOpen && <HomeShortcutRail items={RIGHT_ACTIONS} side="right" onOpenPage={onOpenPage} />}
+    </>}
 
     {assistant.characterVisible !== false && <section className="hero-zone">
       <button className="hero-button" onClick={sayNext} aria-label="點擊小助手">
@@ -98,13 +76,6 @@ export default function HomeStage({
       <p>{line}</p>
     </button>
   </section>
-}
-
-function RailAction({ item, side, onClick }) {
-  return <button className={'rail-item rail-' + side} onClick={onClick}>
-    <span className="rail-icon">{item.icon}</span>
-    <small>{item.label}</small>
-  </button>
 }
 
 function isCompleted(project) {
