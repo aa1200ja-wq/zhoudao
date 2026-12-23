@@ -2,7 +2,7 @@ import AssistantSettings from './AssistantSettings'
 import BottomNavOrder from './BottomNavOrder'
 import PwaInstall from './PwaInstall'
 import ActivityLogSettings from './ActivityLogSettings'
-import HomeBackgroundSettings from './HomeBackgroundSettings'
+import HomeAppearanceSettings from './HomeAppearanceSettings'
 import CloudSettings from './CloudSettings'
 import { DEFAULT_BOTTOM_NAV, DEFAULT_SHORTCUTS, SHORTCUT_OPTIONS, resolveShortcut } from './navigation'
 
@@ -63,10 +63,19 @@ export default function Settings({
       </div>
     </details>
 
+    <HomeAppearanceSettings
+      assistant={assistant}
+      preferences={preferences}
+      projects={projects}
+      onAssistantUpload={onAssistantUpload}
+      onAssistantChange={onAssistantChange}
+      onPreferenceChange={onPreferenceChange}
+      onBackgroundUpload={onBackgroundUpload}
+    />
+
     <AssistantSettings
       assistant={assistant}
       projects={projects}
-      onAssistantUpload={onAssistantUpload}
       onAssistantChange={onAssistantChange}
     />
 
@@ -74,12 +83,6 @@ export default function Settings({
     <CloudSettings sync={sync} />
 
     <p className="settings-section-label">外觀與導覽</p>
-    <HomeBackgroundSettings
-      preferences={preferences}
-      onPreferenceChange={onPreferenceChange}
-      onBackgroundUpload={onBackgroundUpload}
-    />
-
     <details className="settings-card setting-accordion">
       <summary>
         <div><strong>底部導覽列</strong><p>拖曳 5 個入口調整順序。</p></div>

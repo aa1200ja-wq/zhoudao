@@ -4,6 +4,7 @@ export const DEFAULT_ASSISTANT = {
   key: 'assistant',
   name: '小周',
   image: '',
+  characterVisible: true,
   activeProjectId: '',
   dynamicDialogue: true,
   ...DEFAULT_BREATHING,
@@ -17,6 +18,7 @@ export function normalizeAssistant(saved) {
     ...DEFAULT_ASSISTANT,
     ...(saved || {}),
     ...normalizeBreathing(saved),
+    characterVisible: saved?.characterVisible !== false,
     customLines: Array.isArray(saved?.customLines)
       ? saved.customLines
       : DEFAULT_ASSISTANT.customLines,

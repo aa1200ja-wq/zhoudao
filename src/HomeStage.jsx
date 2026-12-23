@@ -8,6 +8,7 @@ export default function HomeStage({
   projects,
   syncStatus,
   onOpenPage,
+  preview = false,
 }) {
   const [leftOpen, setLeftOpen] = useState(false)
   const [rightOpen, setRightOpen] = useState(false)
@@ -51,12 +52,12 @@ export default function HomeStage({
       <span>◇</span><b>周到</b><small>{syncStatus}</small>
     </header>
 
-    <button
+    {!preview && <button
       className="edge-handle edge-left"
       aria-expanded={leftOpen}
       onClick={() => { setLeftOpen(!leftOpen); setRightOpen(false) }}
       aria-label="展開左側快捷功能"
-    >‹</button>
+    >‹</button>}
 
     {leftOpen && <aside className="icon-rail icon-rail-left">
       {shortcuts.map((item, index) => <RailAction
@@ -67,12 +68,12 @@ export default function HomeStage({
       />)}
     </aside>}
 
-    <button
+    {!preview && <button
       className="edge-handle edge-right"
       aria-expanded={rightOpen}
       onClick={() => { setRightOpen(!rightOpen); setLeftOpen(false) }}
       aria-label="展開右側功能"
-    >›</button>
+    >›</button>}
 
     {rightOpen && <aside className="icon-rail icon-rail-right">
       {RIGHT_ACTIONS.map(item => <RailAction
@@ -83,13 +84,13 @@ export default function HomeStage({
       />)}
     </aside>}
 
-    <section className="hero-zone">
+    {assistant.characterVisible !== false && <section className="hero-zone">
       <button className="hero-button" onClick={sayNext} aria-label="點擊小助手">
         {assistant.image
           ? <img className="hero-image" style={breathingStyle(assistant)} src={assistant.image} alt="小助手" />
           : <div className="hero-placeholder"><span>{assistant.name || '小周'}</span><small>到設定放入首頁人物</small></div>}
       </button>
-    </section>
+    </section>}
 
     <button className="dialogue-layer" onClick={sayNext}>
       <span className="dialogue-name">{assistant.name || '小周'}</span>

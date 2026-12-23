@@ -1,21 +1,17 @@
-import { useEffect, useRef, useState } from 'react'
-import BreathingSettings from './BreathingSettings'
-import { DEMO_HOME_IMAGE } from './demoData'
+import { useEffect, useState } from 'react'
 
 export default function AssistantSettings({
   assistant,
   projects,
-  onAssistantUpload,
   onAssistantChange,
 }) {
-  const imageInput = useRef(null)
   const [name, setName] = useState(assistant.name || '小周')
   const [lines, setLines] = useState((assistant.customLines || []).join('\n'))
 
   useEffect(() => {
     setName(assistant.name || '小周')
     setLines((assistant.customLines || []).join('\n'))
-  }, [assistant])
+  }, [assistant.name, assistant.customLines])
 
   const activeValue = assistant.activeProjectId || '__auto__'
 
@@ -32,41 +28,13 @@ export default function AssistantSettings({
   return <details className="settings-card setting-accordion">
     <summary>
       <div>
-        <strong>首頁小助理</strong>
-        <p>人物、名字、當前專案與台詞本。</p>
+        <strong>小助理名稱與台詞</strong>
+        <p>名字、當前專案與台詞本。</p>
       </div>
       <span className="accordion-chevron">⌄</span>
     </summary>
 
     <div className="accordion-body assistant-config">
-      <div className="assistant-setting">
-        <div className="settings-avatar">
-          {assistant.image
-            ? <img src={assistant.image} alt="目前首頁人物" />
-            : <span>{assistant.name || '小周'}</span>}
-        </div>
-        <div className="setting-actions">
-          <button className="secondary small" onClick={() => imageInput.current?.click()}>
-            更換圖片
-          </button>
-          <button
-            className="ghost small"
-            onClick={() => onAssistantChange({ image: DEMO_HOME_IMAGE, name: '小周' })}
-          >
-            恢復預設人物
-          </button>
-        </div>
-        <input
-          ref={imageInput}
-          hidden
-          type="file"
-          accept="image/*"
-          onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; onAssistantUpload(file) }}
-        />
-      </div>
-
-      <BreathingSettings assistant={assistant} onChange={onAssistantChange} />
-
       <label className="assistant-field">
         <span>人物名字</span>
         <input value={name} onChange={e => setName(e.target.value)} />
