@@ -51,3 +51,43 @@ test('old five-tab layouts migrate to operations and preserve remaining order', 
   assert.deepEqual(normalizeBottomNav(['圖庫','待辦事項','專案','全域搜尋','作品集']), ['營運','圖庫','待辦事項','專案','全域搜尋'])
   assert.deepEqual(normalizeBottomNav(['圖庫','營運','專案','搜尋','待辦事項']), ['圖庫','營運','專案','待辦事項','全域搜尋'])
 })
+
+test('public snapshot metrics require scope and preserve unknown numbers', async () => {
+  const { cleanPublicSnapshot } = await import('../src/operationsModel.js')
+  const snap = cleanPublicSnapshot({ posts: '4', reels: '2', followers: '', comments: '0', contentScope: '全部可見', commentsScope: '最近 3 則', latestPostDate: '2026-12-23' }, '2026-12-24')
+  assert.equal(snap.posts, 4)
+  assert.equal(snap.reels, 2)
+  assert.equal(snap.followers, null)
+  assert.equal(snap.comments, 0)
+  assert.equal(snap.reelViews, null)
+  assert.throws(() => cleanPublicSnapshot({ comments: 8 }, '2026-12-24'), /統計範圍/)
+  assert.throws(() => cleanPublicSnapshot({ posts: 1 }, '2026-12-24'), /查閱範圍/)
+  assert.throws(() => cleanPublicSnapshot({ latestPostDate: '2026-12-25' }, '2026-12-24'), /日期無效/)
+})
+
+test('public follower growth uses two dated observations; private metrics are not reused', async () => {
+  const { publicTracking, signedMetric } = await import('../src/operationsModel.js')
+  const history = [
+    { ...report('2026-12-24','published'), publicSnapshot: { followers: 112, latestPostDate: '2026-12-23', posts: 6, reels: 2 } },
+    { ...report('2026-12-23','pending'), followers: 1000, views: 3456 },
+    { ...report('2026-12-22','missed'), publicSnapshot: { followers: 115 } },
+  ]
+  const tracking = publicTracking(history, '2026-12-24')
+  assert.equal(tracking.followerDelta, -3)
+  assert.equal(tracking.previousDate, '2026-12-22')
+  assert.equal(tracking.daysSince, 1)
+  assert.equal(tracking.latest.reelViews, undefined)
+  assert.equal(signedMetric(-3), '-3')
+  assert.equal(signedMetric(0), '0')
+  assert.equal(signedMetric(null), '—')
+  assert.equal(publicTracking([history[0]], '2026-12-24').followerDelta, null)
+  assert.deepEqual(publicTracking([history[1]], '2026-12-24').latest, {})
+})
+
+test('public profiles open only safe links and valid handles', async () => {
+  const { publicProfileUrl } = await import('../src/operationsModel.js')
+  assert.equal(publicProfileUrl({platform:'Instagram', handle:'@mrgc.ft'}), 'https://www.instagram.com/mrgc.ft')
+  assert.equal(publicProfileUrl({platform:'Instagram', handle:'javascript:alert(1)'}), null)
+  assert.equal(publicProfileUrl({platform:'Instagram', handle:''}), null)
+  assert.equal(publicProfileUrl({platform:'其他', handle:'https://example.com/profile'}), 'https://example.com/profile')
+})

@@ -15,12 +15,15 @@
 - 手機前景啟用同步後，Realtime 事件觸發原有衝突保護流程；15 秒定期同步備援。離線先保留本機，恢復連線時補同步。
 - ChatGPT 是按使用者指令查詢或寫入，沒有常駐背景監聽對話。
 
-## 營運管理（v0.3.0）
+## 營運管理（v0.3.1：僅公開資料追蹤）
 
 沿用 settings collection，新增兩種獨立紀錄鍵（舊版客戶端會略過，不會覆寫）。
 - 帳號鍵 `ops-account:<id>`：payload 包含 key、id、name、platform、handle、manager、active、startDate（台灣 YYYY-MM-DD）、updatedAt。
-- 每日查核鍵 `ops-day:<accountId>:<YYYY-MM-DD>`：payload 包含 key、accountId、date、status（published / missed / pending）、posts、reels、views、totalPosts、totalReels、totalScope、source、note、checkedAt、updatedAt。未知數值使用 null。日期依 Asia/Taipei。
-- 查核時先向使用者已授權的社群來源讀取實際日期與發布狀態；排程不可當作已發布。若來源無法驗證、數據尚未更新或部分格式缺失，記 pending，不能寫 missed 或假造 0。若有已確認發布的內容，可記 published，即使觀看次數尚未取得。
-- 累計數字只在完整範圍可確認時寫入；若只涵蓋連線後的資料，totalScope 明確記錄起訖日期。資料來源有延遲，checkedAt 代表查核時間而非發布時間。
+- 每日查核鍵 `ops-day:<accountId>:<YYYY-MM-DD>`：payload 包含 key、accountId、date、status（published / missed / pending）、publicSnapshot、source、note、checkedAt、updatedAt。未知數值使用 null。日期依 Asia/Taipei。舊版私有指標原樣保留，不用於公開顯示。
+- 只讀公開帳號頁面／公開內容，不使用 Metricool 私有洞察、後台或新帳號授權。排程、置頂排序不可當作已發布或最新發布。若登入牆、隱藏數字、分頁未完整讀取或來源無法驗證，記 pending，不能寫 missed 或假造 0。若已看到今日發布內容，可記 published，即使其他數字未知。若同日原已確認發布，後續查核失敗不可降回 pending。
+- publicSnapshot 欄位：posts（公開可見非 Reels 貼文數）、reels、followers、comments（觀察範圍內公開留言總數）、reelViews（觀察範圍內公開 Reels 累計觀看）、todayPosts、todayReels、latestPostDate（YYYY-MM-DD）。contentScope、commentsScope、viewsScope 各自說明統計範圍；只查到部分內容須明記，不得把 Instagram 混合總貼文數當成非 Reels 數。縮寫／約數不可當作精確值；可將原始顯示文字放 note，精確數值留 null。平台不顯示就留 null。
+- source 記公開頁網址或公開來源說明。checkedAt 是查核時間而非發布時間。每日粉絲差值由公開精確快照計算，不能宣稱完整當日增量。觀看數是公開累計數，而非當日帳號觀看。更新同日紀錄時，若讀不到已驗證欄位，保留原查核值與範圍並註明時間。
 - 用已驗證的 owner user_id 限定所有讀寫；寫入前讀現有帳號鍵及當日查核鍵，避免重複帳號及覆寫較新的結果。建立新日紀錄用 INSERT，修改既有紀錄用 revision 樂觀鎖。完成後查詢驗證。手機實際接收仍需驗收。
 - 帳號暫停追蹤時不計提醒；重新啟用從當日重新計算。每天用未發布或未查核的連續日數產生提醒，不將未查核聲稱為確定未發布。
+
+- 目前只在使用者指示後執行公開查核與回寫，沒有常駐抓取排程。公開網站可能限制存取，不得宣稱已查核不可見數據。

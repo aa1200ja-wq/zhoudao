@@ -66,3 +66,17 @@ test('portfolio preserves thumbnail, title, URL and edit/delete actions', () => 
   const html = render('Portfolio', { items: [{ id: 'o', title: '原作品', url: 'https://example.com/demo', image: gallery.image }] })
   for (const value of ['原作品', 'https://example.com/demo', 'example.com', '編輯', '刪除', gallery.image, '1 件作品']) assert.ok(html.includes(value), value)
 })
+
+test('operations detail displays public observations, dates and follower change, not legacy insights', async () => {
+  const { AccountDetail } = await server.ssrLoadModule('/src/Operations.jsx')
+  const { accountStatus, publicTracking } = await server.ssrLoadModule('/src/operationsModel.js')
+  const account = { id: 'ops', name: '公開帳號', platform: 'Instagram', handle: 'demo', startDate: '2026-12-23' }
+  const records = [
+    { key: 'ops-day:ops:2026-12-24', accountId: 'ops', date: '2026-12-24', status: 'published', views: 987654, publicSnapshot: { posts: 6, reels: 2, followers: 120, comments: 7, reelViews: 24, todayPosts: 1, todayReels: 0, latestPostDate: '2026-12-24', contentScope: '公開內容', commentsScope: '最近 3 則', viewsScope: '最近 2 則 Reels' } },
+    { key: 'ops-day:ops:2026-12-23', accountId: 'ops', date: '2026-12-23', status: 'published', publicSnapshot: { followers: 115 } },
+  ]
+  const status = accountStatus(account, records, '2026-12-24')
+  const html = renderToStaticMarkup(React.createElement(AccountDetail, { account, status, tracking: publicTracking(status.history, '2026-12-24'), today: '2026-12-24' }))
+  for (const value of ['公開帳號', '公開貼文', '公開 Reels', '粉絲增減', '+5', '公開留言數', '最近 3 則', '最近公開發布：2026-12-24', 'https://www.instagram.com/demo', 'Reels 累計觀看']) assert.ok(html.includes(value), value)
+  assert.ok(!html.includes('987654'))
+})
