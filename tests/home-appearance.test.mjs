@@ -128,3 +128,24 @@ test('home shortcut rails share the settings icons and keep all navigation choic
   const preview = renderStage(normalizeAssistant({ image }), true)
   assert.ok(!preview.includes('edge-handle'))
 })
+
+test('settings accordions all start collapsed, including on re-entry', async () => {
+  const { readFile } = await import('node:fs/promises')
+  let count = 0
+  for (const file of ['Settings.jsx', 'HomeAppearanceSettings.jsx', 'AssistantSettings.jsx', 'PwaInstall.jsx', 'CloudSettings.jsx', 'ActivityLogSettings.jsx']) {
+    const source = await readFile(new URL('../src/' + file, import.meta.url), 'utf8')
+    for (const tag of source.match(/<details\b[^>]*>/g) || []) {
+      assert.doesNotMatch(tag, /\sopen(?:\s|=|>)/, file)
+      count++
+    }
+  }
+  assert.equal(count, 8)
+  const render = () => renderToStaticMarkup(React.createElement(HomeAppearanceSettings, {
+    assistant: normalizeAssistant({ image }), preferences, projects: [],
+  }))
+  for (const html of [render(), render()]) {
+    assert.match(html, /<details class="settings-card setting-accordion">/)
+    assert.doesNotMatch(html, /<details\b[^>]*\sopen(?:\s|=|>)/)
+    assert.ok(html.includes('首頁合成預覽'))
+  }
+})

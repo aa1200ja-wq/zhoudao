@@ -15,7 +15,7 @@ export default function HomeAppearanceSettings({
     setDraft(normalizeBreathing(assistant))
   }, [assistant.breathingEnabled, assistant.breathingAmplitude, assistant.breathingDuration])
 
-  return <details className="settings-card setting-accordion" open>
+  return <details className="settings-card setting-accordion">
     <summary>
       <SettingTitle icon="appearance" title="首頁外觀" description="背景、人物、呼吸動畫與合成預覽。" size="large" />
       <span className="accordion-chevron">⌄</span>
