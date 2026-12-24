@@ -31,6 +31,7 @@ const icons = {
   search: [Search, 'blue'], portfolio: [Briefcase, 'amber'],
   settings: [Settings2, 'slate'], quick: [Zap, 'amber'],
   position: [MoveVertical, 'indigo'], layout: [LayoutDashboard, 'violet'],
+  operations: [LayoutDashboard, 'teal'],
   today: [CalendarDays, 'blue'], skipped: [CalendarMinus, 'slate'],
   completed: [CalendarCheck, 'green'], next: [ArrowRight, 'amber'],
   archive: [Archive, 'green'], verified: [BadgeCheck, 'green'],

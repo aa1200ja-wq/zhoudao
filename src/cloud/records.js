@@ -2,7 +2,7 @@ import { db } from '../db'
 import { DEFAULT_PREFS } from '../appDefaults'
 import { normalizeAssistant } from '../assistantConfig'
 
-import { TABLES } from './collections.js'
+import { TABLES, isSyncedSetting } from './collections.js'
 
 export { TABLES } from './collections.js'
 export const keyOf = (collection, id) => collection + ':' + id
@@ -41,7 +41,7 @@ export async function localRecords() {
   const rows = new Map()
   for (const collection of TABLES) {
     for (const row of await db.table(collection).toArray()) {
-      if (collection === 'settings' && !['assistant', 'preferences'].includes(row.key)) continue
+      if (collection === 'settings' && !isSyncedSetting(row.key)) continue
       const id = recordId(collection, row)
       rows.set(keyOf(collection, id), { collection, id, payload: payloadOf(collection, row) })
     }

@@ -3,6 +3,7 @@ import { cloud } from './client'
 import { decodeMedia, encodeMedia } from './media'
 import { TABLES, acceptRemote, fingerprint, keyOf, localRecords, payloadOf, remember } from './records'
 import { reconcile } from './reconcile'
+import { isSyncedSetting } from './collections'
 
 const RECORDS = 'zhoudao_records'
 
@@ -45,7 +46,7 @@ export async function syncRecords(uid, resolution) {
     const index = key.indexOf(':')
     const item = local.get(key) || { collection: key.slice(0, index), id: key.slice(index + 1), payload: null }
     if (!TABLES.includes(item.collection)) continue
-    if (item.collection === 'settings' && !['assistant', 'preferences'].includes(item.id)) continue
+    if (item.collection === 'settings' && !isSyncedSetting(item.id)) continue
     const previous = base.get(key)
     const hash = await fingerprint(item.payload)
     const choice = resolution?.key === key && resolution.hash === hash && resolution.revision === r?.revision

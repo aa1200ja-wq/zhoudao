@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { DEFAULT_SHORTCUTS, RIGHT_ACTIONS, resolveShortcut } from './navigation'
 import { breathingStyle } from './breathing'
+import { Bell } from 'lucide-react'
 import HomeShortcutRail, { HomeRailHandle } from './HomeShortcutRail'
 
 export default function HomeStage({
@@ -8,6 +9,7 @@ export default function HomeStage({
   preferences,
   projects,
   syncStatus,
+  pendingOperations = 0,
   onOpenPage,
   preview = false,
 }) {
@@ -54,6 +56,9 @@ export default function HomeStage({
     </header>
 
     {!preview && <>
+      <button type="button" className="home-operations-alert" onClick={() => onOpenPage('營運')} aria-label={`營運提醒，${pendingOperations} 個帳號待確認`}>
+        <Bell aria-hidden="true" />營運{pendingOperations > 0 && <b>{pendingOperations}</b>}
+      </button>
       <HomeRailHandle side="left" open={leftOpen}
         onClick={() => { setLeftOpen(!leftOpen); setRightOpen(false) }} />
       {leftOpen && <HomeShortcutRail items={shortcuts} side="left" onOpenPage={onOpenPage} />}

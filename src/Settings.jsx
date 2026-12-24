@@ -16,6 +16,7 @@ export default function Settings({
   onAssistantChange,
   onPreferenceChange,
   onBackgroundUpload,
+  onOpenPage,
 }) {
   const shortcuts = preferences.shortcuts?.length === 4
     ? preferences.shortcuts
@@ -113,6 +114,11 @@ export default function Settings({
       </div>
     </details>
 
+    <p className="settings-section-label">其他功能</p>
+    <button className="settings-card settings-portfolio-link" onClick={() => onOpenPage('作品集')}>
+      <SettingTitle icon="portfolio" title="作品集" description="查看已上線的作品。" size="large" />
+      <span className="accordion-chevron">›</span>
+    </button>
     <p className="settings-section-label">系統</p>
     <ActivityLogSettings />
   </div>

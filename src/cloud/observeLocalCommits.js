@@ -1,4 +1,4 @@
-import { TABLES } from './collections.js'
+import { TABLES, isSyncedSetting } from './collections.js'
 
 // Observe completed IndexedDB transactions, including edits outside App.jsx.
 // Never watch syncMeta or the private account binding, avoiding a sync loop.
@@ -8,7 +8,7 @@ export function observeLocalCommits(db, onCommit) {
   let active = true
 
   function watch(collection, key, tx) {
-    if (collection === 'settings' && !['assistant', 'preferences'].includes(key)) return
+    if (collection === 'settings' && !isSyncedSetting(key)) return
     if (seen.has(tx)) return
     seen.add(tx)
     tx.on('complete', () => { if (active) onCommit() })

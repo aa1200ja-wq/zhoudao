@@ -8,6 +8,8 @@ import Todo from './Todo'
 import { Projects, ProjectModal } from './ProjectViews'
 import InnerNav from './InnerNav'
 import Portfolio from './Portfolio'
+import Operations from './Operations'
+import useOperations from './useOperations'
 import { HomeIcon, SettingsIcon } from './AppIcons'
 import { normalizeBottomNav } from './navigation'
 import { DEFAULT_ASSISTANT, normalizeAssistant } from './assistantConfig'
@@ -22,17 +24,18 @@ export default function App() {
   const [library, setLibrary] = useState([])
   const [inbox, setInbox] = useState([])
   const [portfolio, setPortfolio] = useState([])
+  const operations = useOperations()
   const [assistant, setAssistant] = useState(DEFAULT_ASSISTANT)
   const [preferences, setPreferences] = useState(DEFAULT_PREFS)
   const [modal, setModal] = useState(null)
   const [ready, setReady] = useState(false)
   const sync = useCloudSync(reload, ready)
-
   async function reload() {
     setProjects(await db.projects.orderBy('updatedAt').reverse().toArray())
     setLibrary(await db.library.orderBy('updatedAt').reverse().toArray())
     setInbox(await db.inbox.orderBy('updatedAt').reverse().toArray())
     setPortfolio(await db.portfolio.orderBy('updatedAt').reverse().toArray())
+    await operations.reload()
     setAssistant(normalizeAssistant(await db.settings.get('assistant')))
     const saved = await db.settings.get('preferences')
     setPreferences({
@@ -42,7 +45,6 @@ export default function App() {
       bottomNav: normalizeBottomNav(saved?.bottomNav),
     })
   }
-
   useEffect(() => { seedDb().then(reload).then(() => setReady(true)) }, [])
 
   function openPage(name, project) {
@@ -174,6 +176,7 @@ export default function App() {
       preferences={preferences}
       projects={projects}
       syncStatus={sync.homeStatus}
+      pendingOperations={operations.pending}
       onOpenPage={openPage}
     /> : <>
       <header className="page-header">
@@ -187,6 +190,7 @@ export default function App() {
       </header>
 
       <section className="page">
+        {page === '營運' && <Operations accounts={operations.accounts} reports={operations.reports} today={operations.today} onSave={operations.save} sync={sync} />}
         {page === '專案' && <Projects
           projects={projects}
           onEdit={setModal}
@@ -226,6 +230,7 @@ export default function App() {
           onAssistantChange={updateAssistant}
           onPreferenceChange={updatePreferences}
           onBackgroundUpload={uploadBackground}
+          onOpenPage={setPage}
         />}
       </section>
 

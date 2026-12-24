@@ -1,4 +1,5 @@
 export const SHORTCUT_OPTIONS = [
+  { id: 'operations', label: '營運', icon: '◉', page: '營運' },
   { id: 'todo', label: '待辦', icon: '✓', page: '待辦事項' },
   { id: 'project', label: '專案', icon: '▣', page: '專案' },
   { id: 'prompt', label: '圖庫', icon: '✦', page: '圖庫' },
@@ -17,6 +18,7 @@ export const RIGHT_ACTIONS = [
 ]
 
 export const BOTTOM_NAV_OPTIONS = [
+  { id: 'operations', label: '營運', icon: '◉', page: '營運' },
   { id: 'todo', label: '待辦', icon: '✓', page: '待辦事項' },
   { id: 'project', label: '專案', icon: '▣', page: '專案' },
   { id: 'prompt', label: '圖庫', icon: '✦', page: '圖庫' },
@@ -26,7 +28,7 @@ export const BOTTOM_NAV_OPTIONS = [
 ]
 
 export const DEFAULT_SHORTCUTS = ['quick', 'project', 'prompt', 'appearance']
-export const DEFAULT_BOTTOM_NAV = ['待辦事項', '專案', '圖庫', '全域搜尋', '作品集']
+export const DEFAULT_BOTTOM_NAV = ['營運', '待辦事項', '專案', '圖庫', '全域搜尋']
 
 export function resolveShortcut(id) {
   return SHORTCUT_OPTIONS.find(item => item.id === id) || SHORTCUT_OPTIONS[0]
@@ -41,6 +43,11 @@ export function normalizeBottomNav(items) {
   const next = []
   for (const item of items || []) {
     if (valid.has(item) && !next.includes(item)) next.push(item)
+  }
+  if (!next.includes('營運')) {
+    const portfolioIndex = next.indexOf('作品集')
+    if (portfolioIndex !== -1) next.splice(portfolioIndex, 1)
+    next.unshift('營運')
   }
   for (const item of DEFAULT_BOTTOM_NAV) {
     if (!next.includes(item)) next.push(item)
