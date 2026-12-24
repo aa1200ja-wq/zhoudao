@@ -1,0 +1,118 @@
+/* Shared reading hierarchy: meaningful color, compact controls, clear titles. */
+.inner-app .page-header { min-height: 70px; padding: 11px 16px; }
+.inner-app .page-header h1 { font-size: 26px; }
+.inner-app .page-header p { font-size: 10px; }
+.inner-app .page { padding-inline: 14px; }
+.inner-app :is(.todo-page, .projects-page, .prompt-library, .global-search-page, .portfolio-page, .settings-page) {
+  gap: 12px;
+}
+.visual-tabs {
+  display: grid;
+  grid-template-columns: repeat(var(--tab-count), minmax(0, 1fr));
+  gap: 8px;
+}
+.inner-app .visual-tabs button {
+  min-width: 0;
+  min-height: 76px;
+  display: grid;
+  gap: 7px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: var(--surface);
+  color: var(--muted);
+  text-align: left;
+  cursor: pointer;
+}
+.inner-app .visual-tabs button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  color: var(--text);
+}
+.visual-tab-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+.visual-tab-top strong {
+  color: var(--text);
+  font-size: 25px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.inner-app .visual-tabs button > span { font-size: 13px; font-weight: 650; white-space: nowrap; }
+.visual-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.4;
+}
+.visual-section-heading small { margin-left: auto; color: var(--muted); font-size: 12px; font-weight: 500; }
+.inner-app .todo-composer {
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: end;
+  padding: 8px;
+  gap: 8px;
+  border-radius: 16px;
+}
+.inner-app .todo-composer textarea { min-height: 56px; width: 100%; padding: 9px 10px; font-size: 16px; border: 0; }
+.inner-app .todo-composer .ui-button { min-height: 44px; padding: 0 12px; align-self: center; font-size: 14px; }
+.inner-app .todo-list { gap: 7px; }
+.inner-app .todo-item { min-height: 68px; grid-template-columns: 44px minmax(0,1fr) 44px; gap: 5px; padding: 7px; border-radius: 15px; }
+.inner-app .todo-item .todo-check, .inner-app .todo-item .todo-more { width: 44px; height: 44px; }
+.inner-app .todo-item .todo-check { background: transparent; position: relative; border: 0; }
+.inner-app .todo-item .todo-check::before { content: ''; width: 25px; height: 25px; border: 1.5px solid var(--muted); border-radius: 50%; position: absolute; }
+.inner-app .todo-item .todo-check.checked::before { background: #34845a; border-color: #34845a; }
+.inner-app .todo-item .todo-check svg { z-index: 1; }
+.inner-app .todo-item .todo-more { background: transparent; }
+.inner-app .todo-main p { font-size: 16px; font-weight: 650; line-height: 1.45; }
+.inner-app .todo-main small { margin-top: 4px; font-size: 12px; }
+.todo-main .setting-icon { width: 16px; height: 16px; border-radius: 5px; }
+.todo-main .setting-icon svg { width: 11px; height: 11px; }
+.inner-app .todo-pin { display: inline-flex; gap: 3px; align-items: center; font-size: 11px; }
+.todo-pin svg { width: 12px; height: 12px; }
+.inner-app .todo-menu { width: 192px; }
+.inner-app .todo-menu button { min-height: 44px; display: flex; align-items: center; gap: 9px; font-size: 14px; }
+.todo-menu svg { width: 17px; height: 17px; flex-shrink: 0; }
+.inner-app .project-list-section { margin-top: 0; }
+.inner-app .project-list-heading { margin: 0 0 9px; }
+.inner-app .project-list-heading h2 { font-size: 16px; }
+.inner-app .project-list-heading .ui-button { font-size: 14px; min-height: 44px; }
+.inner-app .project-card { padding: 13px; border-radius: 17px; }
+.inner-app .project-card-top { grid-template-columns: 38px minmax(0,1fr) 18px; gap: 9px; }
+.inner-app .project-card-top > div { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 4px; }
+.inner-app .project-card-top strong { font-size: 17px; margin: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.inner-app .project-status-badge { font-size: 11px; min-height: 20px; padding: 1px 7px; }
+.inner-app .project-card-arrow { width: 18px; height: 18px; }
+.inner-app .project-progress-row { margin-top: 10px; font-size: 12px; }
+.inner-app .project-progress-row strong { font-size: 13px; }
+.inner-app .project-card-progress { margin: 6px 0 10px; height: 7px; }
+.inner-app .project-card-copy { gap: 6px; }
+.inner-app .project-card-copy > div { border-radius: 10px; padding: 8px 10px; }
+.inner-app .project-card-copy small { display: block; margin: 0 0 3px; letter-spacing: 0; font-size: 12px; }
+.project-card-copy .setting-icon { width: 19px; height: 19px; border-radius: 6px; }
+.project-card-copy .setting-icon svg { width: 12px; height: 12px; }
+.inner-app .project-card-copy p { font-size: 15px; font-weight: 550; line-height: 1.45; overflow-wrap: anywhere; }
+.inner-app .project-card-copy .project-next-block { background: var(--accent-soft); }
+.inner-app .project-card-copy .project-next-block p { font-weight: 650; }
+.inner-app .project-info-accordion summary { min-height: 70px; padding: 11px 12px; }
+.inner-app .project-info-accordion summary strong { font-size: 12px; }
+.inner-app .project-info-accordion summary p { font-size: 16px; margin-top: 4px; }
+.project-detail-progress { width: 100%; height: 9px; accent-color: var(--accent); }
+.inner-app .settings-page { gap: 8px; }
+.inner-app .settings-page .setting-accordion { border-radius: 15px; }
+.inner-app .settings-page .setting-accordion summary { min-height: 62px; padding: 11px 12px; }
+.inner-app .settings-page .setting-accordion summary strong { font-size: 16px; font-weight: 720; }
+.inner-app .settings-page .setting-accordion summary p { font-size: 13px; line-height: 1.4; margin-top: 3px; }
+.inner-app .settings-section-label { margin: 9px 3px 1px; font-size: 13px; }
+@media (max-width: 350px) {
+  .visual-tabs { gap: 5px; }
+  .inner-app .visual-tabs button { padding: 8px; }
+  .inner-app .visual-tabs button > span { font-size: 12px; }
+}
+.inner-app .project-card-copy p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}

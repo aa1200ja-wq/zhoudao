@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
-import { Folder, Heart, Image, Plus, Search, X } from 'lucide-react'
+import { Folder, Heart, Image, Plus, Search, X, BadgeCheck } from 'lucide-react'
 import { FolderManager, PromptEditor, emptyPrompt, labelForFilter } from './PromptPanels'
 import GalleryViewer from './GalleryViewer'
+import SettingIcon, { SettingLabel } from './SettingIcon'
 import { DEFAULT_FOLDERS, SPECIAL_FILTERS } from './promptConfig'
 
 export default function PromptLibrary({
@@ -10,6 +11,7 @@ export default function PromptLibrary({
   onSave,
   onFoldersChange,
 }) {
+  const filterIcons = { all: 'prompt', unfiled: 'folder', verified: 'verified', favorite: 'favorite' }
   const [query, setQuery] = useState('')
   const [searchOpen, setSearchOpen] = useState(false)
   const [filter, setFilter] = useState('all')
@@ -80,21 +82,27 @@ export default function PromptLibrary({
       </button>}
     </div>}
 
-    <div className="folder-strip">
+    <div className="gallery-filters">
+    <div className="folder-strip special-filters" role="group" aria-label="圖庫篩選">
       {SPECIAL_FILTERS.map(item => <button
         key={item.id}
         className={filter === item.id ? 'active' : ''}
+        aria-pressed={filter === item.id}
         onClick={() => setFilter(item.id)}
-      >{item.label}</button>)}
+      ><SettingIcon name={filterIcons[item.id]} size="small" />{item.label}</button>)}
+    </div>
+    <div className="folder-strip gallery-folders" role="group" aria-label="資料夾">
       {folderList.map(folder => <button
         key={folder}
         className={filter === folder ? 'active' : ''}
+        aria-pressed={filter === folder}
         onClick={() => setFilter(folder)}
-      >{folder}</button>)}
+      ><Folder aria-hidden="true" />{folder}</button>)}
+    </div>
     </div>
 
     <div className="prompt-summary">
-      <span>{labelForFilter(filter, folderList)}</span>
+      <span><SettingLabel icon={filterIcons[filter] || 'folder'}>{labelForFilter(filter, folderList)}</SettingLabel></span>
       <small>{visible.length} 筆</small>
     </div>
 
@@ -119,11 +127,11 @@ export default function PromptLibrary({
             }}
             aria-label="收藏"
           ><Heart aria-hidden="true" /></button>
-          {item.verified && <span className="verified-badge">已驗證</span>}
+          {item.verified && <span className="verified-badge"><BadgeCheck aria-hidden="true" />已驗證</span>}
         </div>
         <div className="prompt-tile-copy">
           <strong>{item.title}</strong>
-          <small>{item.folder || '未整理'}</small>
+          <small><Folder aria-hidden="true" />{item.folder || '未整理'}</small>
           <div className="prompt-tile-tags">
             {(item.tags || []).slice(0, 3).map(tag => <em key={tag}>#{tag}</em>)}
           </div>

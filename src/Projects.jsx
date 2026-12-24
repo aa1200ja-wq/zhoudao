@@ -1,5 +1,9 @@
 import { useState } from 'react'
 import Card from './ui/Card'
+import Button from './ui/Button'
+import VisualTabs from './ui/VisualTabs'
+import SettingIcon, { SettingLabel } from './SettingIcon'
+import { ChevronRight, Plus } from 'lucide-react'
 
 export function Projects({ projects, onEdit, onAdd }) {
   const [tab, setTab] = useState('active')
@@ -8,28 +12,14 @@ export function Projects({ projects, onEdit, onAdd }) {
   const visible = tab === 'archived' ? archived : active
 
   return <div className="projects-page">
-    <section className="project-overview-card">
-      <div>
-        <span className="project-eyebrow">PROJECTS</span>
-        <strong>{active.length} 個進行中</strong>
-        <p>把目前做到哪、下一步是什麼留在這裡。</p>
-      </div>
-      <button className="project-add-button" onClick={onAdd} aria-label="新增專案">＋</button>
-    </section>
-
-    <div className="project-tabs">
-      <button className={tab === 'active' ? 'active' : ''} onClick={() => setTab('active')}>
-        進行中 <span>{active.length}</span>
-      </button>
-      <button className={tab === 'archived' ? 'active' : ''} onClick={() => setTab('archived')}>
-        已完成 <span>{archived.length}</span>
-      </button>
-    </div>
-
+    <VisualTabs label="專案狀態" value={tab} onChange={setTab} items={[
+      { id: 'active', label: '進行中', icon: 'project', count: active.length },
+      { id: 'archived', label: '已完成', icon: 'archive', count: archived.length },
+    ]} />
     <section className="project-list-section">
       <div className="project-list-heading">
         <h2>{tab === 'archived' ? '已完成／封存' : '進行中專案'}</h2>
-        <small>{visible.length} 個</small>
+        <Button variant="primary" size="sm" icon={Plus} onClick={onAdd}>新增專案</Button>
       </div>
 
       {visible.length ? <div className="stack project-card-stack">
@@ -46,32 +36,33 @@ export function Projects({ projects, onEdit, onAdd }) {
 
 function ProjectCard({ project, onEdit }) {
   const archived = isArchived(project)
-  const progress = Number(project.progress || 0)
+  const progress = Math.max(0, Math.min(100, Number(project.progress) || 0))
 
   return <Card as="button" interactive className="project-card" onClick={() => onEdit(project)}>
     <div className="project-card-top">
+      <SettingIcon name={archived ? 'archive' : 'project'} size="large" />
       <div>
         <span className="project-status-badge">{archived ? '已完成' : (project.status || '進行中')}</span>
         <strong>{project.name}</strong>
       </div>
-      <span className="project-card-arrow">›</span>
+      <ChevronRight className="project-card-arrow" aria-hidden="true" />
     </div>
 
     <div className="project-progress-row">
       <span>進度</span>
       <strong>{progress}%</strong>
     </div>
-    <div className="progress project-card-progress">
+    <div className="progress project-card-progress" role="progressbar" aria-label="專案進度" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
       <i style={{ width: progress + '%' }} />
     </div>
 
     <div className="project-card-copy">
       <div>
-        <small>目前</small>
+        <small><SettingLabel icon="today">目前</SettingLabel></small>
         <p>{project.current || '尚未填寫'}</p>
       </div>
-      <div>
-        <small>下一步</small>
+      <div className="project-next-block">
+        <small><SettingLabel icon="next">下一步</SettingLabel></small>
         <p>{archived ? '已封存，可隨時查看' : (project.next || '尚未填寫')}</p>
       </div>
     </div>

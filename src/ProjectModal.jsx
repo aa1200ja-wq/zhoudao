@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Archive, ArchiveRestore, Pencil, Save } from 'lucide-react'
 import Button from './ui/Button'
 import Sheet from './ui/Sheet'
+import SettingIcon, { SettingLabel } from './SettingIcon'
 
 export function ProjectModal({ project, onClose, onSave, onArchive }) {
   const [editing, setEditing] = useState(!project.id)
@@ -10,15 +11,18 @@ export function ProjectModal({ project, onClose, onSave, onArchive }) {
     return <Sheet title="專案續接" onClose={onClose}>
       <div className="project-accordion-stack">
         <ProjectInfoAccordion
+          icon="project"
           label="項目名稱"
           value={project.name || '尚未填寫'}
         >
           <p><strong>狀態：</strong>{project.status || '尚未填寫'}</p>
           <p><strong>進度：</strong>{project.progress ?? 0}%</p>
+          <progress className="project-detail-progress" max={100} value={project.progress || 0} aria-label="專案進度" />
           <p><strong>最後更新：</strong>{project.updatedAt ? formatTime(project.updatedAt) : '尚無紀錄'}</p>
         </ProjectInfoAccordion>
 
         <ProjectInfoAccordion
+          icon="today"
           label="目前步驟"
           value={project.current || '尚未填寫'}
         >
@@ -27,6 +31,7 @@ export function ProjectModal({ project, onClose, onSave, onArchive }) {
         </ProjectInfoAccordion>
 
         <ProjectInfoAccordion
+          icon="next"
           label="下一步"
           value={project.next || '尚未填寫'}
         >
@@ -34,6 +39,7 @@ export function ProjectModal({ project, onClose, onSave, onArchive }) {
         </ProjectInfoAccordion>
 
         <ProjectInfoAccordion
+          icon="draft"
           label="我的草稿"
           value={project.draft || '目前沒有草稿'}
         >
@@ -41,6 +47,7 @@ export function ProjectModal({ project, onClose, onSave, onArchive }) {
         </ProjectInfoAccordion>
 
         <ProjectInfoAccordion
+          icon="flow"
           label="專案流程表"
           value="步驟、目前進度與下一步"
         >
@@ -56,6 +63,7 @@ export function ProjectModal({ project, onClose, onSave, onArchive }) {
         </ProjectInfoAccordion>
 
         <ProjectInfoAccordion
+          icon="details"
           label="專案詳細資料"
           value="README 式架構與版本紀錄"
         >
@@ -87,14 +95,14 @@ export function ProjectModal({ project, onClose, onSave, onArchive }) {
   }
 
   return <Sheet title={project.id ? '編輯專案' : '新增專案'} onClose={onClose}>
-    <label>項目名稱<input value={draft.name} onChange={e => setDraft({ ...draft, name: e.target.value })} /></label>
-    <label>目前步驟<textarea value={draft.current} onChange={e => setDraft({ ...draft, current: e.target.value })} /></label>
-    <label>下一步<textarea value={draft.next} onChange={e => setDraft({ ...draft, next: e.target.value })} /></label>
-    <label>我的草稿<textarea value={draft.draft} onChange={e => setDraft({ ...draft, draft: e.target.value })} /></label>
+    <label><SettingLabel icon="project">項目名稱</SettingLabel><input value={draft.name} onChange={e => setDraft({ ...draft, name: e.target.value })} /></label>
+    <label><SettingLabel icon="today">目前步驟</SettingLabel><textarea value={draft.current} onChange={e => setDraft({ ...draft, current: e.target.value })} /></label>
+    <label><SettingLabel icon="next">下一步</SettingLabel><textarea value={draft.next} onChange={e => setDraft({ ...draft, next: e.target.value })} /></label>
+    <label><SettingLabel icon="draft">我的草稿</SettingLabel><textarea value={draft.draft} onChange={e => setDraft({ ...draft, draft: e.target.value })} /></label>
     <details className="settings-card setting-accordion project-edit-detail">
       <summary>
         <div>
-          <strong>專案流程表</strong>
+          <strong><SettingLabel icon="flow">專案流程表</SettingLabel></strong>
           <p>步驟、目前進度、本次要做與下一步。</p>
         </div>
         <span className="accordion-chevron">⌄</span>
@@ -123,7 +131,7 @@ export function ProjectModal({ project, onClose, onSave, onArchive }) {
     <details className="settings-card setting-accordion project-edit-detail">
       <summary>
         <div>
-          <strong>專案詳細資料</strong>
+          <strong><SettingLabel icon="details">專案詳細資料</SettingLabel></strong>
           <p>README 式架構摘要與版本累積紀錄。</p>
         </div>
         <span className="accordion-chevron">⌄</span>
@@ -148,7 +156,7 @@ export function ProjectModal({ project, onClose, onSave, onArchive }) {
       </div>
     </details>
 
-    <label>進度<input type="range" min="0" max="100" value={draft.progress} onChange={e => setDraft({ ...draft, progress: Number(e.target.value) })} /><span>{draft.progress}%</span></label>
+    <label><SettingLabel icon="breathing">進度</SettingLabel><input type="range" min="0" max="100" value={draft.progress} onChange={e => setDraft({ ...draft, progress: Number(e.target.value) })} /><span>{draft.progress}%</span></label>
     <Button
       variant="primary"
       full
@@ -161,9 +169,10 @@ export function ProjectModal({ project, onClose, onSave, onArchive }) {
   </Sheet>
 }
 
-function ProjectInfoAccordion({ label, value, children }) {
+function ProjectInfoAccordion({ icon, label, value, children }) {
   return <details className="settings-card setting-accordion project-info-accordion">
     <summary>
+      <SettingIcon name={icon} size="large" />
       <div>
         <strong>{label}</strong>
         <p>{value}</p>

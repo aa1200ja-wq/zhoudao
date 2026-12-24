@@ -3,6 +3,7 @@ import { BadgeCheck, Copy, Heart, Pencil, Plus, Save } from 'lucide-react'
 import { SPECIAL_FILTERS } from './promptConfig'
 import Button from './ui/Button'
 import Sheet from './ui/Sheet'
+import { SettingLabel } from './SettingIcon'
 
 export function PromptDetail({ item, folders, onClose, onEdit, onPatch }) {
   async function copyPrompt() {
@@ -62,17 +63,17 @@ export function PromptEditor({ item, folders, onClose, onSave }) {
   }
 
   return <Sheet title={draft.id ? '編輯圖庫資料' : '新增圖庫資料'} onClose={onClose}>
-    <label>名稱<input value={draft.title} onChange={e => setDraft({ ...draft, title: e.target.value })} /></label>
-    <label>資料夾
+    <label><SettingLabel icon="name">名稱</SettingLabel><input value={draft.title} onChange={e => setDraft({ ...draft, title: e.target.value })} /></label>
+    <label><SettingLabel icon="folder">資料夾</SettingLabel>
       <select value={draft.folder || '未整理'} onChange={e => setDraft({ ...draft, folder: e.target.value })}>
         <option value="未整理">未整理</option>
         {folders.map(folder => <option key={folder} value={folder}>{folder}</option>)}
       </select>
     </label>
-    <label>Prompt<textarea value={draft.content} onChange={e => setDraft({ ...draft, content: e.target.value })} /></label>
-    <label>標籤（逗號分隔）<input value={draft.tags} onChange={e => setDraft({ ...draft, tags: e.target.value })} /></label>
-    <label>備註<textarea value={draft.note || ''} onChange={e => setDraft({ ...draft, note: e.target.value })} /></label>
-    <label className="upload">選擇圖片<input type="file" accept="image/*" onChange={e => chooseImage(e.target.files?.[0])} /></label>
+    <label><SettingLabel icon="draft">Prompt</SettingLabel><textarea value={draft.content} onChange={e => setDraft({ ...draft, content: e.target.value })} /></label>
+    <label><SettingLabel icon="details">標籤（逗號分隔）</SettingLabel><input value={draft.tags} onChange={e => setDraft({ ...draft, tags: e.target.value })} /></label>
+    <label><SettingLabel icon="dialogue">備註</SettingLabel><textarea value={draft.note || ''} onChange={e => setDraft({ ...draft, note: e.target.value })} /></label>
+    <label className="upload"><SettingLabel icon="background">選擇圖片</SettingLabel><input type="file" accept="image/*" onChange={e => chooseImage(e.target.files?.[0])} /></label>
     {draft.image && <img className="preview" src={draft.image} alt="預覽" />}
     <div className="editor-checks">
       <Button

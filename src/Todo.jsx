@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import { Check, MoreHorizontal, Plus } from 'lucide-react'
+import { Check, MoreHorizontal, Plus, Pin, PinOff, Archive, RotateCcw, CalendarMinus, Trash2 } from 'lucide-react'
 import Button from './ui/Button'
+import VisualTabs from './ui/VisualTabs'
+import { SettingLabel } from './SettingIcon'
 
 export default function Todo({ items, onAdd, onUpdate, onDelete, onConvert }) {
   const [text, setText] = useState('')
@@ -57,29 +59,25 @@ export default function Todo({ items, onAdd, onUpdate, onDelete, onConvert }) {
   }
 
   return <div className="todo-page">
+    <VisualTabs label="每日事項狀態" value={tab} onChange={id => { setTab(id); setMenuId(null) }}
+      items={[
+        { id: 'today', label: '今天待辦', icon: 'today', count: counts.today },
+        { id: 'skipped', label: '今天不用', icon: 'skipped', count: counts.skipped },
+        { id: 'completed', label: '今天完成', icon: 'completed', count: counts.completed },
+      ]} />
     <div className="composer todo-composer">
       <textarea
         value={text}
         onChange={e => setText(e.target.value)}
-        placeholder="新增每天都要提醒自己的事…"
+        aria-label="新增每日事項"
+        rows={2}
+        placeholder="新增每日事項…"
       />
-      <Button variant="primary" full icon={Plus} onClick={() => {
+      <Button variant="primary" icon={Plus} disabled={!text.trim()} onClick={() => {
         onAdd(text)
         setText('')
         setTab('today')
-      }}>新增每日事項</Button>
-    </div>
-
-    <div className="todo-tabs">
-      <button className={tab === 'today' ? 'active' : ''} onClick={() => setTab('today')}>
-        今天 <span>{counts.today}</span>
-      </button>
-      <button className={tab === 'skipped' ? 'active' : ''} onClick={() => setTab('skipped')}>
-        今天不用 <span>{counts.skipped}</span>
-      </button>
-      <button className={tab === 'completed' ? 'active' : ''} onClick={() => setTab('completed')}>
-        完成 <span>{counts.completed}</span>
-      </button>
+      }}>新增</Button>
     </div>
 
     {visible.length ? <div className="todo-list">
@@ -96,9 +94,9 @@ export default function Todo({ items, onAdd, onUpdate, onDelete, onConvert }) {
         <button className="todo-main" onClick={() => setMenuId(menuId === item.id ? null : item.id)}>
           <div className="todo-text-row">
             <p>{item.text}</p>
-            {item.pinned && <span className="todo-pin">置頂</span>}
+            {item.pinned && <span className="todo-pin"><Pin aria-hidden="true" />置頂</span>}
           </div>
-          <small>{item.completedToday ? '今天已完成' : item.skippedToday ? '今天不用' : '每日事項'}</small>
+          <small><SettingLabel icon={item.completedToday ? 'completed' : item.skippedToday ? 'skipped' : 'today'}>{item.completedToday ? '今天已完成' : item.skippedToday ? '今天不用' : '每日事項'}</SettingLabel></small>
         </button>
 
         <button
@@ -111,23 +109,23 @@ export default function Todo({ items, onAdd, onUpdate, onDelete, onConvert }) {
           {!item.completedToday && !item.skippedToday && <button onClick={() => {
             skipToday(item)
             setMenuId(null)
-          }}>今天不用</button>}
+          }}><CalendarMinus aria-hidden="true" />今天不用</button>}
           {(item.completedToday || item.skippedToday) && <button onClick={() => {
             restoreToday(item)
             setMenuId(null)
-          }}>恢復到今天</button>}
+          }}><RotateCcw aria-hidden="true" />恢復到今天</button>}
           <button onClick={() => {
             onUpdate(item, { pinned: !item.pinned })
             setMenuId(null)
-          }}>{item.pinned ? '取消置頂' : '置頂'}</button>
+          }}>{item.pinned ? <PinOff aria-hidden="true" /> : <Pin aria-hidden="true" />}{item.pinned ? '取消置頂' : '置頂'}</button>
           {!item.completedToday && <button onClick={() => {
             onConvert(item)
             setMenuId(null)
-          }}>轉成專案</button>}
+          }}><Archive aria-hidden="true" />轉成專案</button>}
           <button className="danger" onClick={() => {
             onDelete(item.id)
             setMenuId(null)
-          }}>刪除每日事項</button>
+          }}><Trash2 aria-hidden="true" />刪除每日事項</button>
         </div>}
       </article>)}
     </div> : <div className="todo-empty">

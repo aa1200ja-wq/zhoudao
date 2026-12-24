@@ -4,7 +4,8 @@ import {
   Info, LayoutDashboard, LockKeyhole, LogIn, LogOut, Mail, Maximize2,
   MessageCircle, MonitorSmartphone, Moon, Palette, PanelLeft, Plus,
   RefreshCw, ScanEye, Search, Settings2, Smartphone, Timer, UserRound,
-  Wifi, Zap, Waves, RotateCcw, Save, Briefcase, MoveVertical, Sun, FileText, Square,
+  Wifi, Zap, Waves, RotateCcw, Save, Briefcase, MoveVertical, Sun, FileText, Square, CalendarCheck, CalendarDays, CalendarMinus, ArrowRight,
+  Archive, BadgeCheck, Heart, Folder, Link2, Pin, ListChecks, Layers,
 } from 'lucide-react'
 
 const icons = {
@@ -30,6 +31,12 @@ const icons = {
   search: [Search, 'blue'], portfolio: [Briefcase, 'amber'],
   settings: [Settings2, 'slate'], quick: [Zap, 'amber'],
   position: [MoveVertical, 'indigo'], layout: [LayoutDashboard, 'violet'],
+  today: [CalendarDays, 'blue'], skipped: [CalendarMinus, 'slate'],
+  completed: [CalendarCheck, 'green'], next: [ArrowRight, 'amber'],
+  archive: [Archive, 'green'], verified: [BadgeCheck, 'green'],
+  favorite: [Heart, 'rose'], folder: [Folder, 'amber'],
+  link: [Link2, 'blue'], pin: [Pin, 'amber'], flow: [ListChecks, 'violet'],
+  details: [Layers, 'slate'], draft: [FileText, 'blue'],
   cream: [Sun, 'amber'], paper: [FileText, 'slate'], night: [Moon, 'indigo'], clean: [Square, 'teal'],
 }
 

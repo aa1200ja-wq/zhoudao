@@ -1,17 +1,18 @@
 import { useState } from 'react'
-import { PanelsTopLeft, Pencil, Plus, Save, Trash2 } from 'lucide-react'
+import { PanelsTopLeft, Pencil, Plus, Save, Trash2, ArrowUpRight, Globe } from 'lucide-react'
 import Button from './ui/Button'
 import Card from './ui/Card'
 import Sheet from './ui/Sheet'
+import SettingIcon, { SettingLabel } from './SettingIcon'
 
 export default function Portfolio({ items, onSave, onDelete }) {
   const [editing, setEditing] = useState(null)
 
   return <div className="portfolio-page">
     <div className="portfolio-toolbar">
-      <div>
-        <strong>已上線作品</strong>
-        <p>PWA、網站或其他可直接開啟的連結。</p>
+      <div className="portfolio-heading">
+        <SettingIcon name="portfolio" size="large" />
+        <div><strong>已上線作品</strong><p>{items.length} 件作品</p></div>
       </div>
       <Button variant="primary" size="sm" icon={Plus} onClick={() => setEditing(emptyItem())}>
         新增
@@ -22,11 +23,12 @@ export default function Portfolio({ items, onSave, onDelete }) {
       {items.map(item => <Card as="article" className="portfolio-card" key={item.id}>
         <button className="portfolio-open" onClick={() => openUrl(item.url)}>
           <div className={'portfolio-thumb ' + (!item.image ? 'no-image' : '')}>
-            {item.image ? <img src={item.image} alt={item.title} /> : <span>▤</span>}
+            {item.image ? <img src={item.image} alt={item.title} /> : <Globe aria-hidden="true" />}
+            <span className="portfolio-link-icon"><ArrowUpRight aria-hidden="true" /></span>
           </div>
           <div className="portfolio-copy">
             <strong>{item.title}</strong>
-            <small>{item.url}</small>
+            <small title={item.url}><Globe aria-hidden="true" />{displayDomain(item.url)}</small>
           </div>
         </button>
         <div className="portfolio-actions">
@@ -60,9 +62,9 @@ function PortfolioEditor({ item, onClose, onSave }) {
   }
 
   return <Sheet title={draft.id ? '編輯作品' : '新增作品'} onClose={onClose}>
-    <label>名稱<input value={draft.title} onChange={e => setDraft({ ...draft, title: e.target.value })} /></label>
-    <label>網址<input value={draft.url} onChange={e => setDraft({ ...draft, url: e.target.value })} placeholder="https://..." /></label>
-    <label className="upload">選擇縮圖<input type="file" accept="image/*" onChange={e => chooseImage(e.target.files?.[0])} /></label>
+    <label><SettingLabel icon="name">名稱</SettingLabel><input value={draft.title} onChange={e => setDraft({ ...draft, title: e.target.value })} /></label>
+    <label><SettingLabel icon="link">網址</SettingLabel><input value={draft.url} onChange={e => setDraft({ ...draft, url: e.target.value })} placeholder="https://..." /></label>
+    <label className="upload"><SettingLabel icon="background">選擇縮圖</SettingLabel><input type="file" accept="image/*" onChange={e => chooseImage(e.target.files?.[0])} /></label>
     {draft.image && <img className="preview" src={draft.image} alt="作品縮圖預覽" />}
     <Button
       variant="primary"
@@ -81,6 +83,10 @@ function emptyItem() {
 function normalizeUrl(url) {
   const value = url.trim()
   return /^https?:\/\//i.test(value) ? value : 'https://' + value
+}
+
+function displayDomain(url) {
+  try { return new URL(normalizeUrl(url)).hostname } catch { return url }
 }
 
 function openUrl(url) {

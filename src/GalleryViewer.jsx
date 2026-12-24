@@ -1,3 +1,6 @@
+import { BadgeCheck, Copy, Heart, Image, Pencil } from 'lucide-react'
+import { SettingLabel } from './SettingIcon'
+
 export default function GalleryViewer({
   item,
   folders,
@@ -13,7 +16,7 @@ export default function GalleryViewer({
     <section className="gallery-viewer" onMouseDown={e => e.stopPropagation()}>
       <header className="gallery-viewer-header">
         <div>
-          <small>{item.folder || '未整理'}</small>
+          <small><SettingLabel icon="folder">{item.folder || '未整理'}</SettingLabel></small>
           <h2>{item.title}</h2>
         </div>
         <button className="icon" onClick={onClose} aria-label="關閉">×</button>
@@ -22,12 +25,12 @@ export default function GalleryViewer({
       <div className={'gallery-image-stage ' + (!item.image ? 'no-image' : '')}>
         {item.image
           ? <img src={item.image} alt={item.title} />
-          : <div className="gallery-no-image"><span>✦</span><p>這筆資料尚未加入圖片</p></div>}
+          : <div className="gallery-no-image"><Image aria-hidden="true" /><p>這筆資料尚未加入圖片</p></div>}
       </div>
 
       <details className="gallery-details">
         <summary>
-          <span>詳細資料</span>
+          <SettingLabel icon="details">詳細資料</SettingLabel>
           <span className="accordion-chevron">⌄</span>
         </summary>
         <div className="gallery-details-body">
@@ -37,11 +40,11 @@ export default function GalleryViewer({
               <button
                 className={item.favorite ? 'active' : ''}
                 onClick={() => onPatch({ favorite: !item.favorite })}
-              >☆ 收藏</button>
+              ><Heart aria-hidden="true" />收藏</button>
               <button
                 className={item.verified ? 'active' : ''}
                 onClick={() => onPatch({ verified: !item.verified })}
-              >✓ 已驗證</button>
+              ><BadgeCheck aria-hidden="true" />已驗證</button>
             </div>
           </div>
 
@@ -60,8 +63,8 @@ export default function GalleryViewer({
           </div>}
 
           <div className="prompt-detail-actions">
-            <button className="secondary" onClick={onEdit}>編輯</button>
-            <button className="primary" onClick={copyPrompt}>複製 Prompt</button>
+            <button className="secondary" onClick={onEdit}><Pencil aria-hidden="true" />編輯</button>
+            <button className="primary" onClick={copyPrompt}><Copy aria-hidden="true" />複製 Prompt</button>
           </div>
 
           <label className="prompt-move">
