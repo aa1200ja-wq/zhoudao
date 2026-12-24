@@ -3,6 +3,9 @@ import { db } from './db'
 const MAX_ACTIVITY = 800
 const TRACKED_FIELDS = {
   name: '項目名稱',
+  category: '分類',
+  manager: '負責人',
+  links: '工作連結',
   status: '狀態',
   progress: '進度',
   current: '目前步驟',
@@ -52,6 +55,7 @@ function changedFields(previous, next) {
 }
 
 function buildSummary(action, fields) {
+  if (action === 'delete') return '移除專案'
   if (action === 'create') return '建立專案'
   if (action === 'archive') return '標記完成並封存'
   if (action === 'restore') return '恢復為進行中'
@@ -60,7 +64,7 @@ function buildSummary(action, fields) {
 }
 
 function normalize(value) {
-  return value == null ? '' : String(value)
+  return value == null ? '' : typeof value === 'object' ? JSON.stringify(value) : String(value)
 }
 
 async function trimActivity() {

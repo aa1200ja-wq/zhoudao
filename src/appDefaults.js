@@ -3,6 +3,7 @@ import { DEFAULT_BOTTOM_NAV, DEFAULT_SHORTCUTS } from './navigation'
 export const EMPTY_PROJECT = {
   name: '',
   status: '進行中',
+  category: '', manager: '', links: [],
   progress: 0,
   current: '',
   next: '',

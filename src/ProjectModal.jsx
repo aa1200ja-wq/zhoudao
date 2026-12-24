@@ -1,14 +1,32 @@
 import { useState } from 'react'
-import { Archive, ArchiveRestore, Pencil, Save } from 'lucide-react'
+import { Archive, ArchiveRestore, Pencil, Save, Trash2 } from 'lucide-react'
 import Button from './ui/Button'
 import Sheet from './ui/Sheet'
 import SettingIcon, { SettingLabel } from './SettingIcon'
+import { CatalogFields, CatalogSummary } from './ProjectCatalogFields'
+import { catalogPatch, isProjectArchived } from './projectCatalog'
 
-export function ProjectModal({ project, onClose, onSave, onArchive }) {
+export function ProjectModal({ project, onClose, onSave, onArchive, onDelete }) {
   const [editing, setEditing] = useState(!project.id)
   const [draft, setDraft] = useState(project)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  async function submit() {
+    setBusy(true); setError('')
+    try { await onSave(catalogPatch(draft)) }
+    catch (err) { setError(err.message || '儲存失敗') }
+    finally { setBusy(false) }
+  }
+  async function remove() {
+    if (!window.confirm('確定移除「' + project.name + '」？雲端專案目錄也會同步移除，但不會刪除 GitHub、對話或其他外部成果。')) return
+    setBusy(true); setError('')
+    try { await onDelete(project) }
+    catch (err) { setError(err.message || '移除失敗') }
+    finally { setBusy(false) }
+  }
   if (!editing) {
-    return <Sheet title="專案續接" onClose={onClose}>
+    return <Sheet title="專案資料" onClose={onClose}>
+      <CatalogSummary project={project} />
       <div className="project-accordion-stack">
         <ProjectInfoAccordion
           icon="project"
@@ -16,8 +34,7 @@ export function ProjectModal({ project, onClose, onSave, onArchive }) {
           value={project.name || '尚未填寫'}
         >
           <p><strong>狀態：</strong>{project.status || '尚未填寫'}</p>
-          <p><strong>進度：</strong>{project.progress ?? 0}%</p>
-          <progress className="project-detail-progress" max={100} value={project.progress || 0} aria-label="專案進度" />
+          {Number.isFinite(project.progress) && <><p><strong>進度：</strong>{project.progress}%</p><progress className="project-detail-progress" max={100} value={project.progress} aria-label="專案進度" /></>}
           <p><strong>最後更新：</strong>{project.updatedAt ? formatTime(project.updatedAt) : '尚無紀錄'}</p>
         </ProjectInfoAccordion>
 
@@ -78,27 +95,30 @@ export function ProjectModal({ project, onClose, onSave, onArchive }) {
         </ProjectInfoAccordion>
       </div>
 
+      {error && <p role="alert">{error}</p>}
       <div className="project-modal-actions">
         <Button variant="secondary" full icon={Pencil} onClick={() => setEditing(true)}>
           編輯專案資料
         </Button>
         <Button
-          variant={isArchived(project) ? 'secondary' : 'primary'}
+          variant={isProjectArchived(project) ? 'secondary' : 'primary'}
           full
-          icon={isArchived(project) ? ArchiveRestore : Archive}
-          onClick={() => onArchive(project, !isArchived(project))}
+          icon={isProjectArchived(project) ? ArchiveRestore : Archive}
+          onClick={() => onArchive(project, !isProjectArchived(project))}
         >
-          {isArchived(project) ? '恢復進行中' : '標記完成並封存'}
+          {isProjectArchived(project) ? '恢復進行中' : '標記完成並封存'}
         </Button>
+        {onDelete && <Button variant="danger" full icon={Trash2} disabled={busy} onClick={remove}>移除專案</Button>}
       </div>
     </Sheet>
   }
 
   return <Sheet title={project.id ? '編輯專案' : '新增專案'} onClose={onClose}>
     <label><SettingLabel icon="project">項目名稱</SettingLabel><input value={draft.name} onChange={e => setDraft({ ...draft, name: e.target.value })} /></label>
-    <label><SettingLabel icon="today">目前步驟</SettingLabel><textarea value={draft.current} onChange={e => setDraft({ ...draft, current: e.target.value })} /></label>
-    <label><SettingLabel icon="next">下一步</SettingLabel><textarea value={draft.next} onChange={e => setDraft({ ...draft, next: e.target.value })} /></label>
-    <label><SettingLabel icon="draft">我的草稿</SettingLabel><textarea value={draft.draft} onChange={e => setDraft({ ...draft, draft: e.target.value })} /></label>
+    <CatalogFields draft={draft} setDraft={setDraft} />
+    <label><SettingLabel icon="today">目前步驟</SettingLabel><textarea value={draft.current || ''} onChange={e => setDraft({ ...draft, current: e.target.value })} /></label>
+    <label><SettingLabel icon="next">下一步</SettingLabel><textarea value={draft.next || ''} onChange={e => setDraft({ ...draft, next: e.target.value })} /></label>
+    <label><SettingLabel icon="draft">我的草稿</SettingLabel><textarea value={draft.draft || ''} onChange={e => setDraft({ ...draft, draft: e.target.value })} /></label>
     <details className="settings-card setting-accordion project-edit-detail">
       <summary>
         <div>
@@ -156,13 +176,14 @@ export function ProjectModal({ project, onClose, onSave, onArchive }) {
       </div>
     </details>
 
-    <label><SettingLabel icon="breathing">進度</SettingLabel><input type="range" min="0" max="100" value={draft.progress} onChange={e => setDraft({ ...draft, progress: Number(e.target.value) })} /><span>{draft.progress}%</span></label>
+    <label><SettingLabel icon="breathing">進度</SettingLabel><input type="number" min="0" max="100" placeholder="未設定" value={draft.progress ?? ''} onChange={e => setDraft({ ...draft, progress: e.target.value === '' ? null : Math.max(0, Math.min(100, Number(e.target.value))) })} /></label>
+    {error && <p role="alert">{error}</p>}
     <Button
       variant="primary"
       full
       icon={Save}
-      disabled={!draft.name.trim()}
-      onClick={() => onSave(draft)}
+      disabled={busy || !draft.name.trim()}
+      onClick={submit}
     >
       {project.id ? '儲存修改' : '建立專案'}
     </Button>
@@ -192,12 +213,6 @@ function buildFallbackFlow(project) {
   ].join('\n')
 }
 
-
-function isArchived(project) {
-  return Boolean(project.archived)
-    || String(project.status || '').includes('完成')
-    || String(project.status || '').includes('封存')
-}
 
 function formatTime(value) {
   return new Date(value).toLocaleString('zh-TW', {

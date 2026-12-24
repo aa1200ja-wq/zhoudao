@@ -14,6 +14,9 @@ export default function GlobalSearch({ projects, inbox, library, onOpenPage, onO
       .filter(project => matches(keyword, [
         project.name,
         project.status,
+        project.category,
+        project.manager,
+        ...(Array.isArray(project.links) ? project.links.flatMap(link => [link?.label, link?.url]) : []),
         project.current,
         project.next,
         project.draft,

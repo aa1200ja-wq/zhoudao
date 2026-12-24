@@ -16,6 +16,7 @@ import { DEFAULT_ASSISTANT, normalizeAssistant } from './assistantConfig'
 import { DEFAULT_PREFS, EMPTY_PROJECT } from './appDefaults'
 import { toDataUrl } from './fileUtils'
 import { recordProjectActivity } from './activityService'
+import { saveProjectRecord, archiveProjectRecord, deleteProjectRecord } from './projectStore'
 import useCloudSync from './cloud/useCloudSync'
 
 export default function App() {
@@ -53,26 +54,19 @@ export default function App() {
   }
 
   async function saveProject(project) {
-    const id = project.id || 'project-' + crypto.randomUUID()
-    const previous = project.id ? await db.projects.get(id) : null
-    const next = { ...project, id, updatedAt: Date.now() }
-    await db.projects.put(next)
-    await recordProjectActivity(previous, next, previous ? 'update' : 'create')
+    await saveProjectRecord(project)
     setModal(null)
     reload()
   }
 
   async function setProjectArchived(project, archived) {
-    const next = {
-      ...project,
-      status: archived ? '已完成' : '進行中',
-      archived,
-      archivedAt: archived ? Date.now() : null,
-      progress: archived ? 100 : project.progress,
-      updatedAt: Date.now(),
-    }
-    await db.projects.put(next)
-    await recordProjectActivity(project, next, archived ? 'archive' : 'restore')
+    await archiveProjectRecord(project, archived)
+    setModal(null)
+    reload()
+  }
+
+  async function removeProject(project) {
+    await deleteProjectRecord(project)
     setModal(null)
     reload()
   }
@@ -242,6 +236,7 @@ export default function App() {
       onClose={() => setModal(null)}
       onSave={saveProject}
       onArchive={setProjectArchived}
+      onDelete={removeProject}
     />}
   </main>
 }

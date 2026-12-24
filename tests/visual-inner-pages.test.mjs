@@ -35,16 +35,17 @@ test('todo status cards use actual daily counts and preserve task text and actio
   assert.ok(!html.includes('完成項目'))
 })
 
-test('projects retain title, status, current and next with a semantic progress bar', () => {
+test('projects show grouped compact catalog with status and current', () => {
   const html = render('Projects', { projects: [project, { ...project, id: 'a', archived: true }] })
-  for (const value of ['原專案', '現況資料', '下一步資料', '新增專案', '進行中', '已完成']) assert.ok(html.includes(value), value)
-  assert.match(html, /role="progressbar".*aria-valuenow="45"/)
-  assert.equal((html.match(/class="project-card-top"/g) || []).length, 1)
+  for (const value of ['原專案', '現況資料', '專案目錄', '未分類', '新增專案', '進行中', '已完成']) assert.ok(html.includes(value), value)
+  assert.ok(!html.includes('下一步資料'))
+  assert.equal((html.match(/catalog-project-row/g) || []).length, 1)
 })
 
 test('project detail keeps the original content accessible in color-coded accordions', () => {
   const html = render('ProjectModal', { project: { ...project, flowText: '原流程', architectureText: '原架構', changelogText: '原紀錄' } })
   for (const value of ['原專案', '現況資料', '下一步資料', '原草稿', '原流程', '原架構', '原紀錄', '編輯專案資料', '標記完成並封存']) assert.ok(html.includes(value), value)
+  assert.match(html, /<progress[^>]*value="45"/);
   for (const name of ['project','today','next','draft','flow','details']) assert.ok(html.includes('data-setting-icon="' + name + '"'))
 })
 

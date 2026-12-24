@@ -5,7 +5,7 @@ import {
   MessageCircle, MonitorSmartphone, Moon, Palette, PanelLeft, Plus,
   RefreshCw, ScanEye, Search, Settings2, Smartphone, Timer, UserRound,
   Wifi, Zap, Waves, RotateCcw, Save, Briefcase, MoveVertical, Sun, FileText, Square, CalendarCheck, CalendarDays, CalendarMinus, ArrowRight,
-  Archive, BadgeCheck, Heart, Folder, Link2, Pin, ListChecks, Layers,
+  Archive, BadgeCheck, Heart, Folder, Link2, Pin, ListChecks, Layers, Gamepad2,
 } from 'lucide-react'
 
 const icons = {
@@ -31,7 +31,7 @@ const icons = {
   search: [Search, 'blue'], portfolio: [Briefcase, 'amber'],
   settings: [Settings2, 'slate'], quick: [Zap, 'amber'],
   position: [MoveVertical, 'indigo'], layout: [LayoutDashboard, 'violet'],
-  operations: [LayoutDashboard, 'teal'],
+  operations: [LayoutDashboard, 'teal'], game: [Gamepad2, 'violet'],
   today: [CalendarDays, 'blue'], skipped: [CalendarMinus, 'slate'],
   completed: [CalendarCheck, 'green'], next: [ArrowRight, 'amber'],
   archive: [Archive, 'green'], verified: [BadgeCheck, 'green'],
