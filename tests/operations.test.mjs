@@ -47,9 +47,9 @@ test('operations use independently synced keys; private owner and sync metadata 
   assert.equal(metricValue(0), '0')
 })
 
-test('old five-tab layouts migrate to operations and preserve remaining order', () => {
-  assert.deepEqual(normalizeBottomNav(['圖庫','待辦事項','專案','全域搜尋','作品集']), ['營運','圖庫','待辦事項','專案','全域搜尋'])
-  assert.deepEqual(normalizeBottomNav(['圖庫','營運','專案','搜尋','待辦事項']), ['圖庫','營運','專案','待辦事項','全域搜尋'])
+test('old five-tab layouts migrate to four core modules and search', () => {
+  assert.deepEqual(normalizeBottomNav(['圖庫','待辦事項','專案','全域搜尋','作品集']), ['下一步','專案','營運','每日紀錄','全域搜尋'])
+  assert.deepEqual(normalizeBottomNav(['圖庫','營運','專案','搜尋','待辦事項']), ['下一步','專案','營運','每日紀錄','全域搜尋'])
 })
 
 test('public snapshot metrics require scope and preserve unknown numbers', async () => {

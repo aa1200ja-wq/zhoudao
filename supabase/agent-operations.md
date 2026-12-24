@@ -34,3 +34,10 @@
 - 新增 category（自訂分類）、manager（負責人／工作平台）、links（[{label,url}]，僅 HTTP(S) 網址）；status 可用籌備中、進行中、待驗收、暫停、已完成。未知欄位留空，不猜測進度、狀態、對話網址。
 - current 是目前狀況、next 是下一步，原有 draft、流程、架構、版本等欄位不得任意覆寫。修改採前述 revision 檢查並寫入活動紀錄。
 - 明確要求移除指定目錄項目時才標記 tombstone；只影響小周的目錄，不刪除原始 GitHub 倉庫、GPT 對話或其他成果。名稱有歧義先確認。
+
+## 下一步與每日紀錄（v0.4.0）
+
+- 下一步沿用 inbox collection，單次行動的 payload.recurring='once'。欄位：id、text、bucket='today'、recurring、completed、completedDate、skippedDate=''、pinned=false、priorityRank（有限數字，數值越小越優先）、createdAt、updatedAt（Unix 毫秒）。完成後永久完成；還原時設 completed=false。不要用 daily 新建單次行動。
+- 舊 recurring='daily' 或無 recurring 的紀錄保留為原每日待辦，不自動改寫或刪除。明確要求移入下一步時保留 ID，調整 recurring、狀態與 priorityRank。
+- 每日紀錄沿用 settings collection；record_id/key 為 daily-record:<UUID>，payload 包含 key、id（UUID）、date（台灣 YYYY-MM-DD）、category（飲食／運動／心得／其他）、text、createdAt、updatedAt。不推測飲食或運動數據。刪除採既有 tombstone。
+- 每次讀寫遵守前述已驗證 user_id 與 revision 規則。私人任務和生活內容只放入已授權的私人資料庫，不存入公開原始碼。
