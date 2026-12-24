@@ -8,8 +8,8 @@ import { AccountEditor, ReportEditor } from './OperationsEditor'
 
 const stateIcons = { published: CheckCircle2, missed: Bell, pending: CalendarClock, paused: CirclePause }
 
-export default function Operations({ accounts, reports, today, onSave, sync }) {
-  const [selected, setSelected] = useState(null)
+export default function Operations({ accounts, reports, today, onSave, sync, initialAccountId = null }) {
+  const [selected, setSelected] = useState(initialAccountId)
   const [editing, setEditing] = useState(null)
   const [reportEditor, setReportEditor] = useState(false)
   const items = accounts.map(account => {

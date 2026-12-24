@@ -4,7 +4,11 @@ import HomeStage from './HomeStage'
 import Settings from './Settings'
 import PromptLibrary from './PromptLibrary'
 import GlobalSearch from './GlobalSearch'
-import Todo from './Todo'
+import PriorityActions from './PriorityActions'
+import DailyJournal from './DailyJournal'
+import useDailyRecords from './useDailyRecords'
+import { activePriority } from './priorityModel'
+import { addInboxRecord, patchInboxRecord, deleteInboxRecord, convertInboxRecord, movePriorityRecord } from './inboxStore'
 import { Projects, ProjectModal } from './ProjectViews'
 import InnerNav from './InnerNav'
 import Portfolio from './Portfolio'
@@ -15,17 +19,18 @@ import { normalizeBottomNav } from './navigation'
 import { DEFAULT_ASSISTANT, normalizeAssistant } from './assistantConfig'
 import { DEFAULT_PREFS, EMPTY_PROJECT } from './appDefaults'
 import { toDataUrl } from './fileUtils'
-import { recordProjectActivity } from './activityService'
 import { saveProjectRecord, archiveProjectRecord, deleteProjectRecord } from './projectStore'
 import useCloudSync from './cloud/useCloudSync'
 
 export default function App() {
   const [page, setPage] = useState('首頁')
+  const [pageFocus, setPageFocus] = useState(null)
   const [projects, setProjects] = useState([])
   const [library, setLibrary] = useState([])
   const [inbox, setInbox] = useState([])
   const [portfolio, setPortfolio] = useState([])
   const operations = useOperations()
+  const journal = useDailyRecords()
   const [assistant, setAssistant] = useState(DEFAULT_ASSISTANT)
   const [preferences, setPreferences] = useState(DEFAULT_PREFS)
   const [modal, setModal] = useState(null)
@@ -37,6 +42,7 @@ export default function App() {
     setInbox(await db.inbox.orderBy('updatedAt').reverse().toArray())
     setPortfolio(await db.portfolio.orderBy('updatedAt').reverse().toArray())
     await operations.reload()
+    await journal.reload()
     setAssistant(normalizeAssistant(await db.settings.get('assistant')))
     const saved = await db.settings.get('preferences')
     setPreferences({
@@ -48,9 +54,10 @@ export default function App() {
   }
   useEffect(() => { seedDb().then(reload).then(() => setReady(true)) }, [])
 
-  function openPage(name, project) {
+  function openPage(name, detail) {
     setPage(name)
-    if (project) setModal(project)
+    setPageFocus(name === '專案' ? null : detail || null)
+    if (name === '專案' && detail) setModal(detail)
   }
 
   async function saveProject(project) {
@@ -71,57 +78,11 @@ export default function App() {
     reload()
   }
 
-  async function addInbox(text) {
-    if (!text.trim()) return
-    await db.inbox.add({
-      id: crypto.randomUUID(),
-      text: text.trim(),
-      bucket: 'today',
-      recurring: 'daily',
-      completed: false,
-      completedDate: '',
-      skippedDate: '',
-      pinned: false,
-      updatedAt: Date.now(),
-      synced: 0,
-    })
-    reload()
-  }
-
-  async function updateInbox(item, patch) {
-    await db.inbox.put({
-      ...item,
-      ...patch,
-      updatedAt: Date.now(),
-      synced: 0,
-    })
-    reload()
-  }
-
-  async function deleteInbox(id) {
-    await db.inbox.delete(id)
-    reload()
-  }
-
-  async function convertInboxToProject(item) {
-    const project = {
-      ...EMPTY_PROJECT,
-      id: 'project-' + crypto.randomUUID(),
-      name: item.text.length > 36 ? item.text.slice(0, 36) + '…' : item.text,
-      current: '由待辦事項建立',
-      draft: item.text,
-      updatedAt: Date.now(),
-    }
-    await db.projects.put(project)
-    await recordProjectActivity(null, project, 'create')
-    await db.inbox.put({
-      ...item,
-      completed: true,
-      updatedAt: Date.now(),
-      synced: 0,
-    })
-    reload()
-  }
+  const addInbox = (text, priority) => addInboxRecord(text, priority).then(reload)
+  const updateInbox = (item, patch) => patchInboxRecord(item.id, patch).then(reload)
+  const deleteInbox = id => deleteInboxRecord(id).then(reload)
+  const convertInboxToProject = item => convertInboxRecord(item).then(reload)
+  const movePriority = (id, offset) => movePriorityRecord(id, offset).then(reload)
 
   async function saveLibrary(item) {
     const id = item.id || 'library-' + crypto.randomUUID()
@@ -171,6 +132,7 @@ export default function App() {
       projects={projects}
       syncStatus={sync.homeStatus}
       pendingOperations={operations.pending}
+      priorityAction={activePriority(inbox)[0]}
       onOpenPage={openPage}
     /> : <>
       <header className="page-header">
@@ -184,19 +146,21 @@ export default function App() {
       </header>
 
       <section className="page">
-        {page === '營運' && <Operations accounts={operations.accounts} reports={operations.reports} today={operations.today} onSave={operations.save} sync={sync} />}
+        {page === '營運' && <Operations key={pageFocus || 'operations'} initialAccountId={pageFocus} accounts={operations.accounts} reports={operations.reports} today={operations.today} onSave={operations.save} sync={sync} />}
         {page === '專案' && <Projects
           projects={projects}
           onEdit={setModal}
           onAdd={() => setModal(EMPTY_PROJECT)}
         />}
-        {page === '待辦事項' && <Todo
+        {page === '下一步' && <PriorityActions
           items={inbox}
           onAdd={addInbox}
           onUpdate={updateInbox}
           onDelete={deleteInbox}
           onConvert={convertInboxToProject}
+          onMove={movePriority}
         />}
+        {page === '每日紀錄' && <DailyJournal key={pageFocus || 'journal'} initialDate={pageFocus} records={journal.records} onSave={journal.save} onDelete={journal.remove} />}
         {page === '圖庫' && <PromptLibrary
           items={library}
           folders={preferences.promptFolders}
@@ -207,7 +171,9 @@ export default function App() {
           projects={projects}
           inbox={inbox}
           library={library}
-          onOpenPage={setPage}
+          records={journal.records}
+          accounts={operations.accounts}
+          onOpenPage={openPage}
           onOpenProject={project => setModal(project)}
         />}
         {page === '作品集' && <Portfolio
@@ -224,11 +190,11 @@ export default function App() {
           onAssistantChange={updateAssistant}
           onPreferenceChange={updatePreferences}
           onBackgroundUpload={uploadBackground}
-          onOpenPage={setPage}
+          onOpenPage={openPage}
         />}
       </section>
 
-      <InnerNav page={page} items={normalizeBottomNav(preferences.bottomNav)} onOpen={setPage} />
+      <InnerNav page={page} items={normalizeBottomNav(preferences.bottomNav)} onOpen={openPage} />
     </>}
 
     {modal && <ProjectModal

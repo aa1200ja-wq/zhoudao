@@ -56,14 +56,14 @@ test('five tabs render shared icons, user order and current-page indication', as
   try {
     const { default: InnerNav } = await server.ssrLoadModule('/src/InnerNav.jsx')
     const html = renderToStaticMarkup(React.createElement(InnerNav, {
-      page: '待辦事項', items: ['圖庫', '待辦事項', '專案', '全域搜尋', '作品集'],
+      page: '下一步', items: ['專案', '下一步', '每日紀錄', '營運', '全域搜尋'],
     }))
     assert.equal((html.match(/<button /g) || []).length, 5)
     assert.equal((html.match(/aria-current="page"/g) || []).length, 1)
     assert.deepEqual([...html.matchAll(/data-setting-icon="([^"]+)"/g)].map(m => m[1]),
-      ['prompt', 'todo', 'project', 'search', 'portfolio'])
+      ['project', 'todo', 'journal', 'operations', 'search'])
     assert.deepEqual([...html.matchAll(/class="inner-nav-label">([^<]+)</g)].map(m => m[1]),
-      ['圖庫', '待辦', '專案', '搜尋', '作品集'])
+      ['專案', '下一步', '紀錄', '營運', '搜尋'])
   } finally {
     await server.close()
   }

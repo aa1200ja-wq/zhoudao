@@ -3,7 +3,7 @@ import { Search, X, ChevronRight, SearchX } from 'lucide-react'
 import Card from './ui/Card'
 import SettingIcon from './SettingIcon'
 
-export default function GlobalSearch({ projects, inbox, library, onOpenPage, onOpenProject }) {
+export default function GlobalSearch({ projects, inbox, library, records = [], accounts = [], onOpenPage, onOpenProject }) {
   const [query, setQuery] = useState('')
 
   const results = useMemo(() => {
@@ -39,10 +39,10 @@ export default function GlobalSearch({ projects, inbox, library, onOpenPage, onO
       .filter(item => matches(keyword, [item.text]))
       .map(item => ({
         id: 'todo-' + item.id,
-        type: '待辦',
+        type: '下一步',
         title: item.text,
-        summary: '待辦事項',
-        action: () => onOpenPage('待辦事項'),
+        summary: '行動清單',
+        action: () => onOpenPage('下一步'),
       }))
 
     const promptResults = library
@@ -61,12 +61,20 @@ export default function GlobalSearch({ projects, inbox, library, onOpenPage, onO
         action: () => onOpenPage('圖庫'),
       }))
 
-    return [...projectResults, ...inboxResults, ...promptResults]
-  }, [query, projects, inbox, library, onOpenPage, onOpenProject])
+    const journalResults = records.filter(item => matches(keyword, [item.text, item.category, item.date]))
+      .map(item => ({ id: item.key, type: '每日紀錄', title: item.text,
+        summary: item.date + ' · ' + item.category, action: () => onOpenPage('每日紀錄', item.date) }))
+    const operationResults = accounts.filter(item => matches(keyword, [item.name, item.handle, item.platform]))
+      .map(item => ({ id: item.key, type: '營運', title: item.name,
+        summary: item.platform || '營運帳號', action: () => onOpenPage('營運', item.id) }))
+    return [...projectResults, ...inboxResults, ...journalResults, ...operationResults, ...promptResults]
+  }, [query, projects, inbox, library, records = [], accounts = [], onOpenPage, onOpenProject])
 
   const groups = [
     { type: '專案', icon: 'project', page: '專案', total: projects.length },
-    { type: '待辦', icon: 'todo', page: '待辦事項', total: inbox.length },
+    { type: '下一步', icon: 'todo', page: '下一步', total: inbox.length },
+    { type: '每日紀錄', icon: 'journal', page: '每日紀錄', total: records.length },
+    { type: '營運', icon: 'operations', page: '營運', total: accounts.length },
     { type: '圖庫', icon: 'prompt', page: '圖庫', total: library.length },
   ]
 

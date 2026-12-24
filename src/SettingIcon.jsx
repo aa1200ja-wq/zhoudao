@@ -27,7 +27,7 @@ const icons = {
   password: [LockKeyhole, 'slate'], login: [LogIn, 'teal'],
   logout: [LogOut, 'slate'], create: [Plus, 'green'],
   reset: [RotateCcw, 'slate'], save: [Save, 'teal'],
-  todo: [CheckSquare, 'green'], prompt: [Image, 'rose'],
+  todo: [CheckSquare, 'green'], journal: [BookOpen, 'violet'], prompt: [Image, 'rose'],
   search: [Search, 'blue'], portfolio: [Briefcase, 'amber'],
   settings: [Settings2, 'slate'], quick: [Zap, 'amber'],
   position: [MoveVertical, 'indigo'], layout: [LayoutDashboard, 'violet'],

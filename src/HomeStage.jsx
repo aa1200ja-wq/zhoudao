@@ -10,6 +10,7 @@ export default function HomeStage({
   projects,
   syncStatus,
   pendingOperations = 0,
+  priorityAction,
   onOpenPage,
   preview = false,
 }) {
@@ -27,13 +28,14 @@ export default function HomeStage({
 
   const fallbackLines = useMemo(() => {
     const lines = []
+    if (assistant.dynamicDialogue && priorityAction) lines.push('最優先：' + priorityAction.text)
     if (assistant.dynamicDialogue && activeProject) {
       if (activeProject.current) lines.push(activeProject.name + '：目前 ' + activeProject.current)
       if (activeProject.next) lines.push(activeProject.name + '：下一步 ' + activeProject.next)
     }
     lines.push(...(assistant.customLines || []))
     return lines.length ? lines : ['今天想先做什麼？']
-  }, [assistant.customLines, assistant.dynamicDialogue, activeProject])
+  }, [assistant.customLines, assistant.dynamicDialogue, activeProject, priorityAction])
 
   function sayNext() {
     setLineIndex(index => (index + 1) % fallbackLines.length)

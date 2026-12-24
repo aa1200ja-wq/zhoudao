@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { Check, MoreHorizontal, Plus, Pin, PinOff, Archive, RotateCcw, CalendarMinus, Trash2 } from 'lucide-react'
+import { Check, MoreHorizontal, Plus, Pin, PinOff, Archive, RotateCcw, CalendarMinus, Trash2, ArrowUpRight } from 'lucide-react'
 import Button from './ui/Button'
 import VisualTabs from './ui/VisualTabs'
 import { SettingLabel } from './SettingIcon'
 
-export default function Todo({ items, onAdd, onUpdate, onDelete, onConvert }) {
+export default function Todo({ items, onAdd, onUpdate, onDelete, onConvert, onPromote }) {
   const [text, setText] = useState('')
   const [tab, setTab] = useState('today')
   const [menuId, setMenuId] = useState(null)
@@ -118,6 +118,10 @@ export default function Todo({ items, onAdd, onUpdate, onDelete, onConvert }) {
             onUpdate(item, { pinned: !item.pinned })
             setMenuId(null)
           }}>{item.pinned ? <PinOff aria-hidden="true" /> : <Pin aria-hidden="true" />}{item.pinned ? '取消置頂' : '置頂'}</button>
+          {onPromote && <button onClick={() => {
+            onPromote(item)
+            setMenuId(null)
+          }}><ArrowUpRight aria-hidden="true" />移至下一步</button>}
           {!item.completedToday && <button onClick={() => {
             onConvert(item)
             setMenuId(null)
