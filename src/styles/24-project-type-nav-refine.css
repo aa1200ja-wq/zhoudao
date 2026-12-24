@@ -1,4 +1,4 @@
-/* Project hierarchy + text-only bottom navigation refinement */
+/* Project hierarchy refinement */
 .project-card-top strong {
   font-size: 20px;
   font-weight: 850;
@@ -56,38 +56,9 @@
   font-weight: 700;
 }
 
-.inner-nav button {
-  min-width: 0;
-  min-height: 54px;
-  display: grid;
-  place-items: center;
-  padding: 8px 3px;
-  border-radius: 16px;
-  font-size: 15px;
-  font-weight: 800;
-  line-height: 1.15;
-  white-space: nowrap;
-}
-
-.inner-nav button.active {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
 @media (max-width: 390px) {
-  .inner-nav button {
-    font-size: 14px;
-  }
 
   .project-card-copy p {
     font-size: 17px;
-  }
-}
-
-@media (max-width: 350px) {
-  .inner-nav button {
-    font-size: 13px;
-    padding-left: 1px;
-    padding-right: 1px;
   }
 }

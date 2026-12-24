@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { readFile } from 'node:fs/promises'
+import React from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { createServer } from 'vite'
 
 const read = name => readFile(new URL('../src/' + name, import.meta.url), 'utf8')
 const rule = (css, selector) => css.slice(css.indexOf(selector + ' {')).split('}')[0]
@@ -27,11 +30,41 @@ test('bottom navigation is a separate opaque row below independently scrolling c
 })
 
 test('old floating navigation container rules are removed and desktop preview uses same layout', async () => {
-  for (const file of ['03-shared-pages', '05-responsive-nav', '23-project-nav-redesign', '24-project-type-nav-refine', '26-premium-inner-foundation']) {
-    assert.doesNotMatch(await read('styles/' + file + '.css'), /\.inner-nav\s*\{/)
+  for (const file of ['03-shared-pages', '05-responsive-nav', '18-mobile-typography', '23-project-nav-redesign', '24-project-type-nav-refine', '26-premium-inner-foundation']) {
+    assert.doesNotMatch(await read('styles/' + file + '.css'), /\.inner-nav(?:\s+button[^{}]*)?\s*\{/)
   }
   const css = await read('styles/33-fixed-bottom-nav.css')
   assert.match(css, /\.app-shell\.preview-mobile\.inner-app\s*\{\s*height: 844px/)
   const app = await read('App.jsx')
   assert.ok(app.indexOf('<section className="page">') < app.indexOf('<InnerNav page='))
+})
+
+test('compact controls keep the gesture inset without additional bottom padding or a large active tile', async () => {
+  const css = await read('styles/33-fixed-bottom-nav.css')
+  const nav = rule(css, '.inner-app > .inner-nav')
+  const button = rule(css, '.inner-app > .inner-nav button')
+  const active = rule(css, '.inner-app > .inner-nav button.active')
+  assert.match(nav, /padding: 1px 6px env\(safe-area-inset-bottom, 0px\)/)
+  assert.match(button, /min-height: 44px/)
+  assert.match(button, /background: transparent/)
+  assert.doesNotMatch(active, /background:/)
+  assert.match(active, /color: var\(--accent\)/)
+})
+
+test('five tabs render shared icons, user order and current-page indication', async () => {
+  const server = await createServer({ server: { middlewareMode: true, watch: null }, appType: 'custom', optimizeDeps: { noDiscovery: true, include: [] } })
+  try {
+    const { default: InnerNav } = await server.ssrLoadModule('/src/InnerNav.jsx')
+    const html = renderToStaticMarkup(React.createElement(InnerNav, {
+      page: '待辦事項', items: ['圖庫', '待辦事項', '專案', '全域搜尋', '作品集'],
+    }))
+    assert.equal((html.match(/<button /g) || []).length, 5)
+    assert.equal((html.match(/aria-current="page"/g) || []).length, 1)
+    assert.deepEqual([...html.matchAll(/data-setting-icon="([^"]+)"/g)].map(m => m[1]),
+      ['prompt', 'todo', 'project', 'search', 'portfolio'])
+    assert.deepEqual([...html.matchAll(/class="inner-nav-label">([^<]+)</g)].map(m => m[1]),
+      ['圖庫', '待辦', '專案', '搜尋', '作品集'])
+  } finally {
+    await server.close()
+  }
 })

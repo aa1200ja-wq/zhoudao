@@ -134,20 +134,6 @@
   box-shadow: var(--ui-focus);
 }
 
-.inner-app .inner-nav button {
-  color: var(--muted);
-  transition: color .14s ease, background .14s ease, transform .14s ease;
-}
-
-.inner-app .inner-nav button:active {
-  transform: scale(.96);
-}
-
-.inner-app .inner-nav button.active {
-  background: color-mix(in srgb, var(--accent-soft) 78%, transparent);
-  color: var(--accent);
-}
-
 .inner-app .modal,
 .inner-app .ui-sheet {
   border: 1px solid color-mix(in srgb, var(--border) 72%, transparent);

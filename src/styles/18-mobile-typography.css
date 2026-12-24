@@ -104,11 +104,6 @@
   line-height: 1.25;
 }
 
-.app-shell .inner-nav button {
-  font-size: var(--type-secondary);
-  font-weight: 750;
-}
-
 .app-shell .rail-item small {
   font-size: var(--type-meta);
 }
@@ -138,10 +133,6 @@
     font-size: 19px;
   }
 
-  .app-shell .inner-nav button {
-    font-size: 14px;
-  }
-
   .app-shell .prompt-tile-tags em,
   .app-shell .prompt-detail-tags em,
   .app-shell .tags em,
@@ -169,7 +160,4 @@
     font-size: 19px;
   }
 
-  .app-shell.preview-mobile .inner-nav button {
-    font-size: 14px;
-  }
 }
