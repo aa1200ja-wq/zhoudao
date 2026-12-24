@@ -2,8 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { db } from '../db'
 import { cloud } from './client'
 import { syncRecords } from './sync'
+import { createSyncScheduler } from './syncScheduler'
+import { observeLocalCommits } from './observeLocalCommits'
+import { subscribeRecordChanges } from './realtime'
 
-export default function useCloudSync(reload) {
+export default function useCloudSync(reload, ready = false) {
   const [session, setSession] = useState(null)
   const [owner, setOwner] = useState(null)
   const [online, setOnline] = useState(navigator.onLine)
@@ -11,6 +14,8 @@ export default function useCloudSync(reload) {
   const [conflicts, setConflicts] = useState([])
   const [lastSync, setLastSync] = useState(null)
   const [busy, setBusy] = useState(false)
+  const [realtime, setRealtime] = useState(false)
+  const schedulerRef = useRef(null)
   const inFlight = useRef(false)
   const reloadRef = useRef(reload)
   reloadRef.current = reload
@@ -34,8 +39,8 @@ export default function useCloudSync(reload) {
 
   const uid = session?.user?.id
   const enabled = Boolean(uid && owner === uid)
-  const run = useCallback(async resolution => {
-    if (!enabled || !navigator.onLine || inFlight.current) return
+  const perform = useCallback(async resolution => {
+    if (!enabled || !ready || !navigator.onLine || inFlight.current) return
     inFlight.current = true
     setBusy(true)
     setStatus('同步中')
@@ -51,19 +56,36 @@ export default function useCloudSync(reload) {
       setBusy(false)
       inFlight.current = false
     }
-  }, [enabled, uid])
+  }, [enabled, uid, ready])
 
   useEffect(() => {
-    if (!enabled || !online) return
-    const refresh = () => { if (document.visibilityState !== 'hidden') run() }
+    if (!enabled || !ready || !uid) return
+    const scheduler = createSyncScheduler({
+      perform,
+      canRun: () => navigator.onLine && document.visibilityState !== 'hidden',
+    })
+    schedulerRef.current = scheduler
+    const refresh = () => scheduler.request()
+    const stopLocal = observeLocalCommits(db, refresh)
+    const stopRealtime = subscribeRecordChanges(cloud, uid, refresh, setRealtime)
     refresh()
+    // Reconcile on foreground, reconnection and a safety poll even if realtime is unavailable.
     const id = window.setInterval(refresh, 15000)
+    window.addEventListener('online', refresh)
     document.addEventListener('visibilitychange', refresh)
     return () => {
+      scheduler.stop()
+      schedulerRef.current = null
+      stopLocal()
+      stopRealtime()
+      setRealtime(false)
       window.clearInterval(id)
+      window.removeEventListener('online', refresh)
       document.removeEventListener('visibilitychange', refresh)
     }
-  }, [enabled, online, run])
+  }, [enabled, uid, ready, perform])
+
+  const run = useCallback(resolution => schedulerRef.current?.runNow(resolution), [])
 
   async function enable() {
     if (!uid || !navigator.onLine || (owner && owner !== uid)) return
@@ -86,6 +108,6 @@ export default function useCloudSync(reload) {
     setConflicts([])
   }
 
-  return { session, owner, enabled, online, status, conflicts, lastSync, busy,
+  return { session, owner, enabled, online, status, conflicts, lastSync, busy, realtime: online && realtime,
     run, enable, signOut, homeStatus: enabled ? (online ? status.split('：')[0] : '離線・本機儲存') : '本機儲存' }
 }

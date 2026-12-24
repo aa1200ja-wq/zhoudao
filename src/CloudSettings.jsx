@@ -19,7 +19,9 @@ export default function CloudSettings({ sync }) {
     setBusy(true)
     try {
       const result = register
-        ? await cloud.auth.signUp({ email: email.trim(), password })
+        ? await cloud.auth.signUp({ email: email.trim(), password, options: {
+          emailRedirectTo: new URL(import.meta.env.BASE_URL, window.location.origin).href,
+        } })
         : await cloud.auth.signInWithPassword({ email: email.trim(), password })
       if (result.error) throw result.error
       setPassword('')
@@ -56,6 +58,10 @@ export default function CloudSettings({ sync }) {
             ? <><button className="primary full" disabled={!sync.online} onClick={sync.enable}><SettingActionIcon name="cloud" />啟用同步</button><p role="status">{sync.status}</p></>
             : <>
               <p role="status">{sync.online ? sync.status : '離線：恢復連線後會自動同步。'}</p>
+              <div className="cloud-sync-mode" role="status">
+                <span aria-hidden="true" className={'cloud-sync-dot' + (sync.realtime ? ' connected' : '')} />
+                {!sync.online ? '離線・本機儲存' : sync.realtime ? '即時同步已連線' : '定期同步・15 秒備援'}
+              </div>
               {sync.lastSync && <small>最近檢查：{new Date(sync.lastSync).toLocaleString('zh-TW')}</small>}
               <button className="primary full" disabled={sync.busy || !sync.online} onClick={() => sync.run()}><SettingActionIcon name="update" />立即同步</button>
               {sync.conflicts.map(item => <div className="cloud-conflict" key={item.key}>

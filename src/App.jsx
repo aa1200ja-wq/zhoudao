@@ -25,7 +25,8 @@ export default function App() {
   const [assistant, setAssistant] = useState(DEFAULT_ASSISTANT)
   const [preferences, setPreferences] = useState(DEFAULT_PREFS)
   const [modal, setModal] = useState(null)
-  const sync = useCloudSync(reload)
+  const [ready, setReady] = useState(false)
+  const sync = useCloudSync(reload, ready)
 
   async function reload() {
     setProjects(await db.projects.orderBy('updatedAt').reverse().toArray())
@@ -42,7 +43,7 @@ export default function App() {
     })
   }
 
-  useEffect(() => { seedDb().then(reload) }, [])
+  useEffect(() => { seedDb().then(reload).then(() => setReady(true)) }, [])
 
   function openPage(name, project) {
     setPage(name)

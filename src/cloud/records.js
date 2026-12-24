@@ -2,7 +2,9 @@ import { db } from '../db'
 import { DEFAULT_PREFS } from '../appDefaults'
 import { normalizeAssistant } from '../assistantConfig'
 
-export const TABLES = ['projects', 'library', 'inbox', 'settings', 'portfolio', 'activity']
+import { TABLES } from './collections.js'
+
+export { TABLES } from './collections.js'
 export const keyOf = (collection, id) => collection + ':' + id
 export const recordId = (collection, row) => String(collection === 'settings' ? row.key : row.id)
 

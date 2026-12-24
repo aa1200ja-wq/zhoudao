@@ -55,3 +55,7 @@
 .appearance-preview .dialogue-name { font-size: 3cqw; }
 .appearance-preview .dialogue-layer p { font-size: 4cqw; color: #fff; font-weight: 600; }
 .appearance-preview .dialogue-rule { margin: 1cqw 0 2cqw; width: 13cqw; }
+
+.cloud-sync-mode { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.cloud-sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #a66b23; flex-shrink: 0; }
+.cloud-sync-dot.connected { background: #34845a; }
