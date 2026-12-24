@@ -134,14 +134,6 @@
   box-shadow: var(--ui-focus);
 }
 
-.inner-app .inner-nav {
-  bottom: max(10px, env(safe-area-inset-bottom));
-  border-color: color-mix(in srgb, var(--border) 76%, transparent);
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  box-shadow: 0 14px 38px rgba(35, 30, 26, .14);
-  backdrop-filter: blur(24px) saturate(1.2);
-}
-
 .inner-app .inner-nav button {
   color: var(--muted);
   transition: color .14s ease, background .14s ease, transform .14s ease;

@@ -74,20 +74,6 @@ textarea::placeholder, input::placeholder { color: var(--muted); opacity: .78; }
 .shortcut-select { display: grid; grid-template-columns: 72px 1fr; gap: 10px; align-items: center; color: var(--text); font-size: 12px; }
 .full { width: 100%; }
 
-.inner-nav {
-  position: fixed;
-  z-index: 20;
-  left: 50%;
-  bottom: 0;
-  transform: translateX(-50%);
-  width: min(470px, 100%);
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  padding: 8px 8px max(8px, env(safe-area-inset-bottom));
-  background: color-mix(in srgb, var(--surface) 94%, transparent);
-  border-top: 1px solid var(--border);
-  backdrop-filter: blur(16px);
-}
 .inner-nav button { border: 0; background: transparent; color: var(--muted); padding: 9px 2px; font-size: 11px; cursor: pointer; }
 .inner-nav button.active { color: var(--accent); font-weight: 800; }
 
@@ -113,7 +99,6 @@ textarea::placeholder, input::placeholder { color: var(--muted); opacity: .78; }
   body { padding: 20px; }
   .app-shell, .stage { min-height: calc(100dvh - 40px); border-radius: 32px; }
   .app-shell { box-shadow: 0 26px 90px rgba(58,42,26,.18); }
-  .inner-nav { bottom: 20px; border-radius: 0 0 32px 32px; }
 }
 @media (max-width: 380px) {
   .dialogue-layer { left: 8%; right: 8%; }
